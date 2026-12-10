@@ -14,6 +14,7 @@ A free, three-year Mexican Spanish course that runs in the browser: 36 units fro
 - **Game layer.** Levels, 43 badges, daily and weekly missions, monedas and a dress-up alebrije.
 - **Timed games that teach.** Relámpago, Oído veloz, Sobrevive and Parejas pick due, weak and missed items first. A right answer on a due item counts as its review; a miss comes back the same day and lands in "Mis errores".
 - **Turbo (rapid recall).** See the English, type the Spanish from memory. It moves on the instant you're right, adds time for each answer and gives a speed bonus under 4 seconds.
+- **Arcade games.** Lotería (Mexican bingo: hear the word, find its card, fill a line), Lluvia de palabras (catch falling words before they land) and Memorama (flip-card memory). A "¡A jugar!" strip on the home screen opens them in one tap.
 - **Power-ups.** Tiempo extra, Congelar, Doble puntos, 50/50 and Escudo, up to 3 per round in the timed games (Escudo and 50/50 also work against bosses). Earned by getting 10 spaced reviews right, ×10 combos, missions, bosses and the daily challenge, or bought with monedas. They change the clock and points, never the review: a mistake blocked by Escudo still comes back.
 
 ## How it teaches

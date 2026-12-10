@@ -104,6 +104,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <section class="fun" id="fun" aria-label="Games"></section>
 <section class="qst" id="qst" aria-label="Missions"></section>
+<section class="arc" id="arc" aria-label="Quick games"></section>
 <div class="yr" id="yr"></div>
 <main class="main" id="mainL"><div id="map" aria-label="Learning path"></div></main>
 <section class="syl" id="syl"></section>
@@ -193,6 +194,22 @@ button,input{font:inherit;color:inherit}
 .gradeN{font-family:"Baloo 2";font-size:34px;line-height:1}.gradeL{font-weight:800}
 .wd{font-weight:800;font-size:19px}.wd.ok{color:var(--gd)}.wd.no{color:var(--bd);text-decoration:underline wavy}
 .combo{font-weight:800;color:var(--sa);white-space:nowrap}
+.arc{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 0}.arc h3{font-size:24px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.arc h3 button{font:inherit;font-size:15px;font-weight:800;color:var(--co2);background:none;border:0;cursor:pointer;min-height:44px}
+.arcr{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.ac{flex:none;width:150px;min-height:120px;border:0;border-radius:18px;padding:12px;color:#fff;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 0 rgba(0,0,0,.25);scroll-snap-align:start}
+.ac .em{font-size:36px;line-height:1.1}.ac b{font-family:"Baloo 2";font-size:20px;line-height:1.1}.ac span{font-size:13px;opacity:.95}.ac:disabled{opacity:.5;cursor:not-allowed}.ac:active{transform:translateY(3px);box-shadow:none}
+.fun h3{grid-column:1/-1;font-size:26px;margin:10px 0 0}.fc .em{font-size:30px;line-height:1}
+.f7{background:linear-gradient(120deg,#e0483c,#7a2fd6)}.f8{background:linear-gradient(120deg,#0b8a9a,#1f4fbf)}.f9{background:linear-gradient(120deg,#b97400,#e0483c)}
+.sky{position:relative;height:min(30vh,280px);border-radius:18px;background:linear-gradient(#1f4fbf,#7fd4ff);overflow:hidden}
+.drop{position:absolute;left:50%;transform:translateX(-50%);background:#fff;color:#13203f;font-family:"Baloo 2";font-size:clamp(22px,5vw,32px);padding:6px 16px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.2);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.drop::before{content:"☁️";position:absolute;left:-6px;top:-18px;font-size:22px}.drop.pop{background:var(--gd);color:#fff;transition:transform .25s,opacity .25s;transform:translateX(-50%) scale(1.3);opacity:0}.drop.splat{background:var(--cr);color:#fff}
+.ground{position:absolute;left:0;right:0;bottom:0;height:16px;background:#0f8a5c}
+.caller{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;flex-wrap:wrap}.caller small{display:block;color:var(--mut);font-size:13px}.caller b{font-family:"Baloo 2";font-size:clamp(24px,5vw,34px);line-height:1.1}
+.lot{display:grid;gap:6px}.lc{position:relative;aspect-ratio:1/1;border-radius:12px;border:3px solid #b97400;background:#fff6dc;color:#2a1d00;font-weight:800;font-size:clamp(11px,2.6vw,15px);line-height:1.15;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.lc i{font-style:normal;font-size:11px;opacity:.6;position:absolute;top:3px;left:6px}.lc.bean::after{content:"🫘";position:absolute;font-size:clamp(28px,7vw,44px);opacity:.92}.lc.lost{background:var(--bdS);border-color:var(--bd);opacity:.6}.lc.no{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.mm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mc{aspect-ratio:3/4;border-radius:14px;border:0;cursor:pointer;font-weight:800;font-size:clamp(12px,3vw,17px);line-height:1.15;padding:6px;background:repeating-linear-gradient(45deg,#7a2fd6 0 10px,#1f4fbf 10px 20px);color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mc.up{background:#fff;color:#13203f;border:3px solid var(--co)}.mc.es.up{border-color:var(--sa)}.mc.done{background:var(--gdS);color:var(--gd);border:3px solid var(--gd);opacity:.7}
 .pwbar{max-width:760px;width:100%;margin:0 auto;padding:4px max(4vw,14px) 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pw{position:relative;width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:26px;cursor:pointer;line-height:1;padding:0}
 .pw small{position:absolute;right:-7px;top:-7px;background:var(--co);color:#fff;border-radius:9px;font-size:12px;font-weight:800;padding:1px 6px;font-family:Nunito}
@@ -695,17 +712,19 @@ function renderFun(){const n=Object.keys(S.it).length,dd=S.daily===today(),g=n>=
  $('coinN').textContent='🪙 '+S.coins;$('petE').textContent=(PETS[S.pet.cur]||PETS.gato)[0];
  const card=(cls,go,t,d,off)=>`<button class="fc ${cls}" ${go.startsWith('#')?`id="${go.slice(1)}"`:`data-go="${go}"`} ${off?'disabled':''}><b>${t}</b><span>${d}</span></button>`;
  const nw=NEWS[0];
- $('fun').innerHTML=card('f6','news','Noticias de hoy',nw?`${esc(nw.t)} · ${nw.d}${nw.d in S.news?' · done':' · +30 XP'}`:'No news lesson yet',!nw)+card('f1','daily','Reto del día',dd?'Done today. Come back tomorrow':!g?lock:'Daily challenge · your 7 weakest items · +50 XP',!g||dd)
+ const pwN=Object.values(S.pw||{}).reduce((a,b)=>a+(b|0),0),n9=n>=9,n6=n>=6,lk=k=>n>=(NEED[k]||4)?'':`Meet ${NEED[k]||4} words to unlock (${n} so far)`;
+ const G=[['f7','turbo','🏎️','Turbo','Type it from memory, fast','hiT'],['f9','loteria','🎴','Lotería','Mexican bingo: hear it, find it','hiLo'],['f8','lluvia','🌧️','Lluvia de palabras','Catch falling words','hiLl'],['f4','memo','🃏','Memorama','Flip cards, find the pairs','hiM'],
+  ['f2','mix','⚡','Relámpago','60-second quick fire','hi'],...(canSpeak()?[['f5','listen','👂','Oído veloz','60 seconds of listening','hiL']]:[]),['f6','survive','💀','Sobrevive','3 lives, faster and faster','hiS'],['f3','pairs','🔗','Parejas','75-second pair matching','hiP']];
+ const gc=([cls,k,em,t,d,hi])=>{const l=lk(k);return `<button class="fc ${cls}" data-go="g:${k}" ${l?'disabled':''}><span class="em">${em}</span><b>${t}</b><span>${l||d+' · best '+cc(hi)}</span></button>`};
+ $('fun').innerHTML=`<h3>🎮 Juegos</h3>`+G.map(gc).join('')
+ +card('f1','#pwCard',`<span class="em">🎒</span> Mis poderes`,`${Object.keys(PW).map(k=>PW[k][0]+(S.pw[k]|0)).join(' ')} · ${10-(S.pwp|0)} reviews to the next free one`)
+ +card('f3','#petCard',`<span class="em">${(PETS[S.pet.cur]||PETS.gato)[0]}</span> Mi alebrije`,`${Object.keys(S.pet.own).length} collected · spend your monedas`)
+ +`<h3>📚 Daily practice</h3>`
+ +card('f6','news','Noticias de hoy',nw?`${esc(nw.t)} · ${nw.d}${nw.d in S.news?' · done':' · +30 XP'}`:'No news lesson yet',!nw)+card('f1','daily','Reto del día',dd?'Done today. Come back tomorrow':!g?lock:'Daily challenge · your 7 weakest items · +50 XP',!g||dd)
  +card('f3','review','Repaso',due?`${due} due now · spaced review`:'Nothing due. Well done',!due)
  +card('f4','errors','Mis errores',er?`${er} item${er>1?'s':''} you missed · drill until fixed`:'No mistakes waiting',!er)
- +card('f1','#pwCard','Mis poderes',`${Object.keys(PW).map(k=>PW[k][0]+(S.pw[k]|0)).join(' ')} · ${10-(S.pwp|0)} reviews to the next free one`)
- +card('f5','g:turbo','Turbo',g?'Rapid recall · type from memory, fast · best '+cc('hiT'):lock,!g)
- +card('f2','g:mix','Relámpago',g?'60 seconds · best '+cc('hi'):lock,!g)
- +(canSpeak()?card('f5','g:listen','Oído veloz',g?'60 seconds of listening · best '+cc('hiL'):lock,!g):'')
- +card('f6','g:survive','Sobrevive',g?'3 lives, clock speeds up · best '+cc('hiS'):lock,!g)
- +card('f2','g:pairs','Parejas',g?'75-second pair matching · best '+cc('hiP'):lock,!g)
- +card('f3','#petCard','Mi alebrije',`${Object.keys(S.pet.own).length} collected · spend your monedas`)
- +`<p class="note" style="grid-column:1/-1;margin:0">Timed games choose due, weak and missed items first. A right answer on a due item counts as its review; a miss comes back today. Power-ups change the clock and points, never the review: a blocked mistake still comes back.</p>`}
+ +`<p class="note" style="grid-column:1/-1;margin:0">Games choose due, weak and missed items first. A right answer on a due item counts as its review; a miss comes back today. Power-ups change the clock and points, never the review: a blocked mistake still comes back.</p>`;
+ $('arc').innerHTML=`<h3>🎮 ¡A jugar! <button id="arcAll">All games${pwN?` · 🎒 ${pwN} power-ups`:''} →</button></h3><div class="arcr">${G.slice(0,6).map(([cls,k,em,t,d])=>{const l=lk(k);return `<button class="ac ${cls}" data-go="g:${k}" ${l?'disabled':''}><span class="em">${em}</span><b>${t}</b><span>${l||d}</span></button>`}).join('')}</div>`}
 function openPet(){$('petSum').textContent=`You have ${S.coins} monedas. Earn 1 per correct answer, plus bonuses for bosses, badges and daily challenges.`;
  const row=(t,map,kind)=>`<h3>${t}</h3><div class="wr">${Object.entries(map).map(([id,[e,name,price]])=>{const own=S.pet.own[id],on=S.pet[kind]===id;
   return `<button class="wi ${on?'on':''}" data-buy="${id}" data-kind="${kind}" ${own||S.coins>=price?'':'disabled'}>${kind==='bg'?`<span class="sw" style="background:${e}"></span>`:(e||'✖️')}<small>${name}</small><small>${on?'Wearing':own?'Owned':'🪙 '+price}</small></button>`}).join('')}</div>`;
@@ -714,7 +733,8 @@ function openPet(){$('petSum').textContent=`You have ${S.coins} monedas. Earn 1 
 let flashT=0;const mult=()=>R.combo>=10?4:R.combo>=6?3:R.combo>=3?2:1;
 /* Timed games. They pull due, weak and previously missed items first. A correct answer on a due item counts as its review;
    a miss drops the item one box and makes it due today, so it returns in the daily review and in Mis errores. */
-const GAMES={mix:['Relámpago','hi'],listen:['Oído veloz','hiL'],survive:['Sobrevive','hiS'],pairs:['Parejas','hiP'],turbo:['Turbo','hiT']};
+const GAMES={mix:['Relámpago','hi'],listen:['Oído veloz','hiL'],survive:['Sobrevive','hiS'],pairs:['Parejas','hiP'],turbo:['Turbo','hiT'],lluvia:['Lluvia de palabras','hiLl'],loteria:['Lotería','hiLo'],memo:['Memorama','hiM']};
+const perQ=v=>v==='survive'||v==='lluvia'||v==='loteria',dur=v=>v==='pairs'?75:v==='memo'?90:60,NEED={loteria:9,memo:6};
 /* ================= POWER-UPS =================
    Earned by learning (every 10 spaced reviews answered right), by ×10 combos, missions, bosses and the daily challenge,
    or bought with monedas. They change the game (time, points, lives) but never the memory record:
@@ -731,14 +751,14 @@ const pwWrong=()=>[...document.querySelectorAll('#pbody .opt[data-a="0"]:not(:di
 function pwOk(k){const c=pwCtx();if(!c||!(S.pw[k]|0)||R.pwUsed>=PWRUN)return false;const now=Date.now();
  if(k==='fifty')return R.state==='ask'&&pwWrong().length>=2;if(k==='shield')return !R.shield;
  if(c==='boss')return false;if(k==='double')return !(R.dblU>now);if(k==='freeze')return !(R.frzU>now);return true}
-function pwKeys(){const c=pwCtx();return !c?[]:c==='boss'?['shield','fifty']:c==='pairs'||c==='turbo'?['time','freeze','double','shield']:Object.keys(PW)}
+function pwKeys(){const c=pwCtx();return !c?[]:c==='boss'?['shield','fifty']:c==='pairs'||c==='turbo'||c==='loteria'?['time','freeze','double','shield']:c==='memo'?['time','freeze','double']:Object.keys(PW)}
 function pwBar(){const el=$('pwbar');if(!el)return;const ks=pwKeys();
  if(!ks.length){el.hidden=true;el.innerHTML='';el.dataset.h='';return}
  const now=Date.now(),on=k=>k==='shield'?R.shield:k==='double'?R.dblU>now:k==='freeze'?R.frzU>now:0;
  const h=ks.map(k=>`<button class="pw ${on(k)?'on':''}" data-pw="${k}" ${pwOk(k)?'':'disabled'} title="${esc(PW[k][1]+': '+PW[k][2])}" aria-label="${esc(PW[k][1])}, ${S.pw[k]|0} left">${PW[k][0]}<small>${S.pw[k]|0}</small></button>`).join('')+`<span class="note">Power-ups · ${R.pwUsed}/${PWRUN} used this round</span>`;
  el.hidden=false;if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}}
 function pwUse(k){if(!pwOk(k))return;S.pw[k]--;R.pwUsed++;S.c.pwU=(S.c.pwU||0)+1;sfx('pop');
- if(k==='time'){if(R.v==='survive')R.qt+=5;else R.t+=10}
+ if(k==='time'){if(perQ(R.v))R.qt+=5;else R.t+=10}
  if(k==='freeze')R.frzU=Date.now()+8000;if(k==='double')R.dblU=Date.now()+15000;if(k==='shield')R.shield=1;
  if(k==='fifty')shuf(pwWrong()).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add('gone')});
  if(R.mode==='flash')flashHud();pwBar();checkBadges();save()}
@@ -751,6 +771,42 @@ function openPw(){const n=Object.values(S.pw||{}).reduce((a,b)=>a+(b|0),0);
  <li><b>Bosses:</b> beating a stop's boss for the first time gives two. Reto del día gives one.</li></ul>
  <p class="note" style="margin:8px 0 0">Power-ups never skip the learning. A mistake blocked by Escudo still counts as a miss, so that word comes back for review. You can hold up to ${PWMAX} of each.</p></div>`;
  $('pwm').hidden=false;document.body.style.overflow='hidden'}
+/* LOTERÍA: the caller says a Spanish word (text + audio); tap its English card on your tabla before time runs out.
+   Lines earn bonuses. Each call is a recall test, so it counts toward spaced review like the other games. */
+function lotDistinct(n){const set=[],en={};let guard=0;while(set.length<n&&guard++<400){const it=gamePick(R.pool,set);if(!it)break;if(en[it.en[0]])continue;en[it.en[0]]=1;set.push(it)}return set}
+function lotBoard(){const n=R.pool.length>=16?16:9,cells=lotDistinct(n),sz=Math.sqrt(cells.length)|0;const N=sz*sz;
+ R.lot={cells:cells.slice(0,N),sz,st:Array(N).fill(0),order:shuf([...Array(N).keys()]),ci:0,lines:0,full:0};lotCall()}
+function lotRender(){const L=R.lot;$('lotB').innerHTML=L.cells.map((x,n)=>`<button class="lc ${L.st[n]===1?'bean':L.st[n]===2?'lost':''}" data-lot="${n}" ${L.st[n]?'disabled':''}><i>${n+1}</i>${esc(x.en[0])}</button>`).join('')}
+function lotCall(){const L=R.lot;if(L.ci>=L.order.length)return flashEnd();const it=L.cells[L.order[L.ci]];R.cur={i:it,k:'flash'};R.state='ask';R.q0=Date.now();
+ R.qmax=Math.max(4,8-.25*L.ci);R.qt=R.qmax;
+ if(!$('lotB'))$('pbody').innerHTML=`<div class="tag">Lotería · find the card the caller shouts. Fill a line to win</div><div class="caller" id="lotC"></div><div class="lot" id="lotB" style="grid-template-columns:repeat(${L.sz},1fr)"></div>`;
+ $('lotC').innerHTML=`${spkBtn(it.es[0])}<div><small>El gritón dice… (${L.ci+1} of ${L.order.length})</small><b>${esc(it.es[0])}</b></div>`;lotRender();say(it.es[0]);flashHud()}
+function lotLines(){const L=R.lot,z=L.sz,on=n=>L.st[n]===1;let c=0;
+ for(let r=0;r<z;r++){let a=1,b=1;for(let k=0;k<z;k++){a&=on(r*z+k);b&=on(k*z+r)}c+=a+b}
+ let d1=1,d2=1;for(let k=0;k<z;k++){d1&=on(k*z+k);d2&=on(k*z+z-1-k)}return c+d1+d2}
+function lotTap(n){if(!R||R.v!=='loteria'||R.state!=='ask')return;const L=R.lot;
+ if(n===L.order[L.ci])return lotResolve(true);
+ const b=document.querySelector(`[data-lot="${n}"]`);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
+ if(R.shield){R.shield=0;gameResult(R.cur.i,false);sfx('no');flashHud();return}lotResolve(false)}
+function lotResolve(ok,timeout){if(R.state!=='ask')return;R.state='wait';R.graded++;const L=R.lot,cur=L.order[L.ci],it=R.cur.i;gameResult(it,ok);
+ let msg='';
+ if(ok){L.st[cur]=1;const fast=R.qt/R.qmax>.5;R.ok++;R.combo++;R.score+=pts()+(fast?5:0);if(fast)R.fastN++;S.coins++;qb('ok');qb('combo',R.combo,1);sfx('ok');pwCombo();
+  const ln=lotLines();if(ln>L.lines){R.score+=30*(ln-L.lines);msg=`¡Línea! +${30*(ln-L.lines)}`;L.lines=ln;sfx('win')}
+  if(L.st.every(v=>v===1)){L.full=1;R.score+=100;msg='¡Tabla llena! +100';party()}}
+ else{L.st[cur]=2;R.combo=0;sfx('no');msg=`${timeout?'Too slow! ':''}It was <b>${esc(it.en[0])}</b>`}
+ S.c.combo=Math.max(cc('combo'),R.combo);L.ci++;lotRender();if(msg)$('lotC').insertAdjacentHTML('beforeend',`<div style="flex-basis:100%;font-weight:800">${msg}</div>`);flashHud();
+ setTimeout(()=>{if(R&&R.v==='loteria'&&R.state==='wait')lotCall()},ok&&!msg?450:1400)}
+/* MEMORAMA: flip two cards to find a Spanish word and its English partner. A memory warm-up, so it does not change review dates. */
+function memoBoard(){R.lot=null;const its=lotDistinct(6);const cards=shuf([...its.map(i=>({i,s:'es'})),...its.map(i=>({i,s:'en'}))]);R.mm={cards,open:[],done:{},left:its.length,busy:0};R.state='ask';R.cur=null;
+ $('pbody').innerHTML=`<div class="tag">Memorama · flip two cards to find a Spanish word and its meaning</div><div class="mm">${cards.map((c,n)=>`<button class="mc ${c.s}" data-mm="${n}" aria-label="Card ${n+1}">${esc(c.i[c.s][0])}</button>`).join('')}</div>`;flashHud()}
+function memoTap(n){const M=R.mm;if(!M||M.busy||R.state!=='ask')return;const c=M.cards[n],b=document.querySelector(`[data-mm="${n}"]`);if(M.done[n]||M.open.includes(n))return;
+ b.classList.add('up');if(c.s==='es')say(c.i.es[0]);M.open.push(n);if(M.open.length<2)return;
+ const[a,z]=M.open,A=M.cards[a],Z=M.cards[z];M.open=[];
+ if(A.i===Z.i&&A.s!==Z.s){M.done[a]=M.done[z]=1;[a,z].forEach(k=>{const e=document.querySelector(`[data-mm="${k}"]`);e.classList.add('done');e.disabled=true});
+  R.ok++;R.combo++;R.score+=pts();S.coins++;qb('ok');qb('combo',R.combo,1);sfx('ok');pwCombo();S.c.combo=Math.max(cc('combo'),R.combo);
+  if(--M.left===0){R.score+=30;R.t=Math.min(90,R.t+15);sfx('win');M.busy=1;setTimeout(()=>{if(R&&R.v==='memo'&&R.state!=='end')memoBoard()},700)}}
+ else{R.combo=0;sfx('no');M.busy=1;setTimeout(()=>{[a,z].forEach(k=>{const e=document.querySelector(`[data-mm="${k}"]`);if(e)e.classList.remove('up')});M.busy=0},850)}
+ flashHud()}
 /* TURBO: rapid recall. English prompt, type the Spanish from memory; it moves on the instant you're right.
    Accents optional. Right answers add 2 seconds; answers under 4 seconds earn a speed bonus. */
 function turboQ(){const it=gamePick(R.tp,R.cur&&R.cur.i);R.cur={i:it,k:'flash'};R.state='ask';R.q0=Date.now();
@@ -773,29 +829,30 @@ function gamePick(pool,not){const t=today(),c=pool.filter(i=>i!==not&&!(Array.is
 function gameResult(it,ok){const st=S.it[it.id],t=today();if(!st)return;
  if(!ok){S.miss[it.id]=(S.miss[it.id]||0)+1;if(!R.seen[it.id]){st.b=Math.max(1,st.b-1);st.d=t}R.seen[it.id]=1;R.missN++}
  else if(!R.seen[it.id]&&st.d<=t){R.seen[it.id]=1;st.b=Math.min(st.b+1,7);st.d=t+INT[st.b];R.rev++;pwReview()}}
-function startFlash(v='mix'){const pool=ITEMS.filter(i=>S.it[i.id]);if(pool.length<4)return;if(v==='listen'&&!canSpeak())v='mix';
- R={mode:'flash',v,pool,score:0,combo:0,ok:0,graded:0,t:v==='pairs'?75:60,qt:8,qmax:8,lives:3,rev:0,missN:0,seen:{},xp0:S.xp,state:'ask',res:{},newB:[],q:[],pos:0,wrong:{},pwUsed:0,pwNew:[],shield:0,dblU:0,frzU:0,fastN:0};
+function startFlash(v='mix'){const pool=ITEMS.filter(i=>S.it[i.id]);if(pool.length<(NEED[v]||4))return;if(v==='listen'&&!canSpeak())v='mix';
+ R={mode:'flash',v,pool,score:0,combo:0,ok:0,graded:0,t:dur(v),qt:8,qmax:8,lives:3,rev:0,missN:0,seen:{},xp0:S.xp,state:'ask',res:{},newB:[],q:[],pos:0,wrong:{},pwUsed:0,pwNew:[],shield:0,dblU:0,frzU:0,fastN:0};
  if(v==='turbo'){R.t=45;R.tp=pool.filter(i=>i.t==='w'||i.es[0].split(' ').length<=4);if(R.tp.length<4)R.tp=pool}
  $('play').hidden=false;document.body.style.overflow='hidden';$('stg').textContent='';$('go').hidden=true;$('pfoot').className='pfoot';$('fb').innerHTML='';$('hearts').textContent='';
  clearInterval(flashT);flashT=setInterval(()=>{if(!R||R.mode!=='flash'||R.state==='end')return clearInterval(flashT);
   if(R.frzU>Date.now())return flashHud();
-  if(R.v!=='survive'){R.t-=.1;if(R.t<=0){clearInterval(flashT);return flashEnd()}}
-  else if(R.state==='ask'){R.qt-=.1;if(R.qt<=0){R.state='wait';flashResolve(false)}}
+  if(!perQ(R.v)){R.t-=.1;if(R.t<=0){clearInterval(flashT);return flashEnd()}}
+  else if(R.state==='ask'){R.qt-=.1;if(R.qt<=0){if(R.v==='loteria')lotResolve(false,1);else{R.state='wait';flashResolve(false)}}}
   flashHud()},100);
- v==='pairs'?pairsBoard():v==='turbo'?turboQ():flashQ()}
-function flashHud(){const now=Date.now();$('pb').style.width=Math.min(100,Math.max(0,(R.v==='survive'?R.qt/R.qmax:R.t/(R.v==='pairs'?75:60))*100))+'%';$('combo').textContent=R.score+' pts'+(R.combo>=3?' · ×'+mult():'')+(R.dblU>now?' · ⚡×2':'')+(R.frzU>now?' · ❄️':'')+(R.shield?' · 🛡️':'')+(R.v!=='survive'?' · '+Math.max(0,Math.ceil(R.t))+'s':'');pwBar();
- $('hearts').textContent=R.v==='survive'?'♥'.repeat(Math.max(0,R.lives))+'♡'.repeat(3-Math.max(0,R.lives)):''}
+ v==='pairs'?pairsBoard():v==='turbo'?turboQ():v==='loteria'?lotBoard():v==='memo'?memoBoard():flashQ()}
+function flashHud(){const now=Date.now();$('pb').style.width=Math.min(100,Math.max(0,(perQ(R.v)?R.qt/R.qmax:R.t/dur(R.v))*100))+'%';$('combo').textContent=R.score+' pts'+(R.combo>=3?' · ×'+mult():'')+(R.dblU>now?' · ⚡×2':'')+(R.frzU>now?' · ❄️':'')+(R.shield?' · 🛡️':'')+(!perQ(R.v)?' · '+Math.max(0,Math.ceil(R.t))+'s':'');pwBar();if(R.v==='lluvia'&&R.state==='ask'){const d=$('drop');if(d)d.style.top=Math.min(84,(1-R.qt/R.qmax)*84)+'%'}
+ $('hearts').textContent=(R.v==='survive'||R.v==='lluvia')?'♥'.repeat(Math.max(0,R.lives))+'♡'.repeat(3-Math.max(0,R.lives)):''}
 function flashQ(){const it=gamePick(R.pool,R.cur&&R.cur.i),lis=R.v==='listen',toEn=lis||Math.random()<.5,key=toEn?'en':'es';
  const dis=shuf(ITEMS.filter(x=>x!==it&&x.t===it.t&&Math.abs(x.u-it.u)<=3)).slice(0,3);R.cur={i:it,k:'flash'};R.state='ask';
- if(R.v==='survive'){R.qmax=Math.max(3,8-.25*R.ok);R.qt=R.qmax}
+ if(R.v==='survive'){R.qmax=Math.max(3,8-.25*R.ok);R.qt=R.qmax}if(R.v==='lluvia'){R.qmax=Math.max(3.5,9-.3*R.ok);R.qt=R.qmax}
+ if(R.v==='lluvia'){$('pbody').innerHTML=`<div class="tag">Lluvia de palabras · catch the word before it hits the ground</div><div class="sky"><div class="drop" id="drop" style="top:0">${esc(it.es[0])}</div><div class="ground"></div></div><div class="opts">${shuf([it,...dis]).map(x=>`<button class="opt" data-a="${x===it?1:0}">${esc(x.en[0])}</button>`).join('')}</div>`;flashHud();return}
  $('pbody').innerHTML=`<div class="tag">${GAMES[R.v][0]} · ${lis?'Listen and pick the meaning':toEn?'What does this mean?':'How do you say…'}</div><div class="prompt">${lis?spkBtn(it.es[0],'big'):esc(it[toEn?'es':'en'][0])}</div><div class="opts">${shuf([it,...dis]).map(x=>`<button class="opt" data-a="${x===it?1:0}">${esc(x[key][0])}</button>`).join('')}</div>`;
  if(lis)say(it.es[0]);flashHud()}
 function flashAnswer(o){if(R.state!=='ask')return;R.state='wait';const ok=o.dataset.a==='1';o.classList.add(ok?'ok':'no');flashResolve(ok)}
-function flashResolve(ok){R.graded++;gameResult(R.cur.i,ok);
+function flashResolve(ok){R.graded++;gameResult(R.cur.i,ok);const dr=$('drop');if(dr)dr.classList.add(ok?'pop':'splat');
  if(ok){R.ok++;R.combo++;R.score+=pts();S.coins++;qb('ok');qb('combo',R.combo,1);sfx('ok');pwCombo()}
- else{if(R.shield)R.shield=0;else{R.combo=0;if(R.v==='survive')R.lives--;else R.t-=3}sfx('no');document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.a==='1')b.classList.add('ok')})}
+ else{if(R.shield)R.shield=0;else{R.combo=0;if(R.v==='survive'||R.v==='lluvia')R.lives--;else R.t-=3}sfx('no');document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.a==='1')b.classList.add('ok')})}
  S.c.combo=Math.max(cc('combo'),R.combo);flashHud();
- if(R.v==='survive'&&R.lives<=0){setTimeout(()=>{if(R&&R.mode==='flash'&&R.state==='wait')flashEnd()},900);return}
+ if((R.v==='survive'||R.v==='lluvia')&&R.lives<=0){setTimeout(()=>{if(R&&R.mode==='flash'&&R.state==='wait')flashEnd()},900);return}
  setTimeout(()=>{if(R&&R.mode==='flash'&&R.state==='wait')flashQ()},ok?250:900)}
 function pairsBoard(){const set=[];while(set.length<4){const it=gamePick(R.pool,set);if(!it)break;set.push(it)}
  const L=shuf(set),Rr=shuf(set);R.m={a:null,left:set.length};R.state='ask';R.cur=null;
@@ -809,8 +866,8 @@ function pairsTap(mt){if(R.state!=='ask'||mt.disabled)return;const a=R.m.a;
 function flashEnd(){const key=GAMES[R.v][1],hi=cc(key),rec=R.score>hi&&R.score>0;S.c[key]=Math.max(hi,R.score);qb('flash',R.score,1);if(R.graded)S.wk.days[qs().d]=1;const xp=Math.min(60,Math.round(R.score/5)),co=Math.round(R.score/20);S.xp+=xp;S.coins+=co;
  const t=today();if(R.graded)bumpStreak(t);S.c.best=Math.max(cc('best'),S.streak);
  R.state='end';checkBadges();save();pwBar();$('pb').style.width='0%';$('combo').textContent='';$('hearts').textContent='';
- $('pbody').innerHTML=`<div class="end"><h2>${rec?'¡Nuevo récord!':R.v==='survive'?'¡Se acabó!':'¡Tiempo!'}</h2><p><b style="font-size:44px;font-family:'Baloo 2'">${R.score}</b> points · ${R.ok} correct</p><p>Your best: ${S.c[key]} · +${xp} XP · +${co} monedas</p>
- <p class="note">${R.rev?`${R.rev} due review${R.rev>1?'s':''} done while you played. `:''}${R.missN?`${Object.keys(R.seen).filter(id=>S.miss[id]).length} missed item${R.missN>1?'s':''} sent to Mis errores and today's review.`:'No misses. Nothing sent back for review.'}</p>${R.fastN?`<p class="note">${R.fastN} lightning-fast answer${R.fastN>1?'s':''} (under 4 seconds).</p>`:''}${R.pwNew.length?`<p><b>Power-ups earned:</b> ${R.pwNew.map(k=>PW[k][0]+' '+PW[k][1]).join(', ')}</p>`:''}${R.newB.length?`<div class="newb">${R.newB.map(b=>badgeCard(b,true)).join('')}</div>`:''}</div>`;
+ $('pbody').innerHTML=`<div class="end"><h2>${rec?'¡Nuevo récord!':R.v==='loteria'?(R.lot.lines?'¡Lotería!':'¡Se acabaron las cartas!'):(R.v==='survive'||R.v==='lluvia')?'¡Se acabó!':'¡Tiempo!'}</h2><p><b style="font-size:44px;font-family:'Baloo 2'">${R.score}</b> points · ${R.ok} correct</p><p>Your best: ${S.c[key]} · +${xp} XP · +${co} monedas</p>
+ <p class="note">${R.rev?`${R.rev} due review${R.rev>1?'s':''} done while you played. `:''}${R.missN?`${Object.keys(R.seen).filter(id=>S.miss[id]).length} missed item${R.missN>1?'s':''} sent to Mis errores and today's review.`:'No misses. Nothing sent back for review.'}</p>${R.v==='loteria'?`<p>${R.lot.lines} line${R.lot.lines===1?'':'s'} completed${R.lot.full?' · ¡Tabla llena!':''}</p>`:''}${R.v==='memo'?'<p class="note">Memorama is a warm-up for remembering. It does not count as a spaced review.</p>':''}${R.fastN?`<p class="note">${R.fastN} lightning-fast answer${R.fastN>1?'s':''} (under 4 seconds).</p>`:''}${R.pwNew.length?`<p><b>Power-ups earned:</b> ${R.pwNew.map(k=>PW[k][0]+' '+PW[k][1]).join(', ')}</p>`:''}${R.newB.length?`<div class="newb">${R.newB.map(b=>badgeCard(b,true)).join('')}</div>`:''}</div>`;
  const go=$('go');go.hidden=false;go.disabled=false;go.textContent='Back to map';if(rec||R.score>=100){party();sfx('win')}}
 
 
@@ -840,14 +897,15 @@ function pathHTML(){let h='',cur=false,k=0;
   h+='</div>'});
  return h}
 let TAB='learn';
-const TABS=[['learn','Learn',IC.open],['practice','Practice',IC.bolt],['quests','Missions',IC.flag],['badges','Badges',IC.star],['pet','Alebrije',IC.heart]];
-function applyTab(){for(const id of ['yr','mainL','syl','tabs'])$(id).hidden=TAB!=='learn';$('fun').hidden=TAB!=='practice';$('qst').hidden=TAB!=='quests';
+const TABS=[['learn','Learn',IC.open],['practice','Games',IC.bolt],['quests','Missions',IC.flag],['badges','Badges',IC.star],['pet','Alebrije',IC.heart]];
+function applyTab(){for(const id of ['yr','mainL','syl','tabs','arc'])$(id).hidden=TAB!=='learn';$('fun').hidden=TAB!=='practice';$('qst').hidden=TAB!=='quests';
  $('bn').innerHTML=TABS.map(([id,n,ic])=>`<button data-tab="${id}" aria-current="${TAB===id}">${ico(ic,'currentColor')}${n}</button>`).join('')}
 function openGuide(){$('guide').hidden=false;document.body.style.overflow='hidden';$('guideX').focus()}
 /* ================= EVENTS ================= */
 document.addEventListener('click',ev=>{
  const s=ev.target.closest('[data-say]');if(s){say(s.dataset.say);return}
  const tb=ev.target.closest('[data-year]');if(tb){S.year=+tb.dataset.year;const f=U.findIndex((u,i)=>u.y===S.year&&unlocked(i)&&!S.boss[u.id]);S.sel=f>=0?f:U.findIndex(u=>u.y===S.year);save();renderHome();return}
+ if(ev.target.closest('#arcAll')){TAB='practice';applyTab();scrollTo(0,0);return}
  const tb2=ev.target.closest('[data-tab]');if(tb2){const t=tb2.dataset.tab;if(t==='badges')return openCase();if(t==='pet')return openPet();TAB=t;applyTab();scrollTo(0,0);return}
  const nd=ev.target.closest('[data-node]');if(nd){S.sel=+nd.dataset.u;save();renderUnit();const md=nd.dataset.node;if(md==='guide'||!unlocked(S.sel))return openGuide();start(md);return}
  const g=ev.target.closest('[data-go]');if(g){$('guide').hidden=true;const gm=g.dataset.go;gm.startsWith('g:')?startFlash(gm.slice(2)):start(gm);return}
@@ -861,6 +919,8 @@ document.addEventListener('click',ev=>{
  if(!R)return;
  const pu=ev.target.closest('[data-pw]');if(pu){pwUse(pu.dataset.pw);const a=$('ans');if(a&&R.v==='turbo')a.focus();return}
  if(ev.target.closest('#tskip')&&R.v==='turbo'){turboResolve(false);return}
+ const lc=ev.target.closest('[data-lot]');if(lc){lotTap(+lc.dataset.lot);return}
+ const mc=ev.target.closest('[data-mm]');if(mc){memoTap(+mc.dataset.mm);return}
  const dp=ev.target.closest('.dop');if(dp&&R.d&&R.state==='ask'){const D=R.d;
   if(dp.dataset.w.toLowerCase()===D.ans.toLowerCase()){sfx('ok');say(D.lines[D.blanks[D.bi]].es);D.bi++;
    if(D.blanks[D.bi]==null){R.state='shown';S.xp+=10;S.coins++;dlgRender();$('pfoot').className='pfoot ok';$('fb').innerHTML='<b>'+pick(WIN)+'</b>You completed the conversation';const go=$('go');go.hidden=false;go.disabled=false;go.textContent='Continue';save()}
