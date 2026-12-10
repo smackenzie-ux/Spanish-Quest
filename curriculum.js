@@ -1,0 +1,21 @@
+/* CEFR alignment: unit id -> [level, can-do goal]. Levels follow the Common European Framework of Reference (A1 to B2),
+   the scale also used by the Instituto Cervantes curriculum and the DELE exams. Each goal is a "can-do" statement in the CEFR style. */
+window.CANDO={
+y1u1:['A1','I can greet people, say goodbye and introduce myself.'],y1u2:['A1','I can count to thirty and say how old I am.'],
+y1u3:['A1','I can say who I am, where I am from and what I do.'],y1u4:['A1','I can order food and drink and ask for the check.'],
+y1u5:['A1','I can describe my family and say what belongs to me.'],y1u6:['A1','I can say how I feel and where I am.'],
+y1u7:['A1','I can talk about everyday actions in the present.'],y1u8:['A1','I can name the days and say what I am going to do.'],
+y1u9:['A1','I can say what I like and dislike.'],y1u10:['A1','I can ask for directions and say when I do not understand.'],
+y1u11:['A2','I can describe my daily routine and how often I do things.'],y1u12:['A2','I can tell the time and talk about the weather.'],
+y2u1:['A2','I can shop for clothes, ask prices and compare items.'],y2u2:['A2','I can describe my neighborhood and say where places are.'],
+y2u3:['A2','I can say what I did yesterday or last week.'],y2u4:['A2','I can talk about past trips using common irregular verbs.'],
+y2u5:['A2','I can describe how things used to be.'],y2u6:['A2','I can explain what hurts and talk to a doctor.'],
+y2u7:['A2','I can talk about chores and use "it" and "them".'],y2u8:['A2','I can compare people, places and things.'],
+y2u9:['B1','I can talk about my work experience and what I have done.'],y2u10:['B1','I can follow and give simple instructions, such as a recipe.'],
+y2u11:['B1','I can talk about future plans and predictions.'],y2u12:['B1','I can give my opinion and explain why.'],
+y3u1:['B1','I can express wishes, hopes and requests for other people.'],y3u2:['B1','I can say how I feel about what others do.'],
+y3u3:['B1','I can express doubt, certainty and possibility.'],y3u4:['B1','I can make polite requests and say what I would do.'],
+y3u5:['B1','I can tell a story in the past with background and events.'],y3u6:['B2','I can discuss a problem such as the environment and suggest solutions.'],
+y3u7:['B2','I can understand and summarize a short news item.'],y3u8:['B2','I can describe traditions and notice regional differences.'],
+y3u9:['B2','I can talk about imaginary situations.'],y3u10:['B2','I can talk about relationships and choose between por and para.'],
+y3u11:['B2','I can write a clear formal email.'],y3u12:['B2','I can keep a natural conversation going.']};

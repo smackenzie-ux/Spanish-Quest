@@ -14,6 +14,10 @@ A free, three-year Mexican Spanish course that runs in the browser: 36 units fro
 - **Game layer.** Levels, 41 badges, daily and weekly missions, monedas and a dress-up alebrije.
 - **Timed games that teach.** Relámpago, Oído veloz, Sobrevive and Parejas pick due, weak and missed items first. A right answer on a due item counts as its review; a miss comes back the same day and lands in "Mis errores".
 
+## How it teaches
+
+Units are aligned to CEFR levels with can-do goals. Practice is built on retrieval practice and spaced repetition (Roediger and Karpicke 2006; Cepeda et al. 2006; Dunlosky et al. 2013), with graded difficulty, mixed review and same-day error correction. The course holds about 600 words and sentences: a solid A1 to A2 vocabulary with a grammar path to B2.
+
 ## Files
 
 | File | What it is |
@@ -22,6 +26,8 @@ A free, three-year Mexican Spanish course that runs in the browser: 36 units fro
 | `course-y1.js` | Year 1 content (A1 to A2) |
 | `course-y2.js` | Year 2 content (A2 to B1) |
 | `course-y3.js` | Year 3 content (B1 to B2) |
+| `curriculum.js` | CEFR level and "I can…" goal for each unit |
+| `news.js` | Daily news lessons, newest first (latest 7) |
 
 To add or change content, edit the `course-y*.js` files. Each unit lists its words (`w`), sentences (`x`) and story (`r`). Use `|` to separate other accepted answers.
 

@@ -93,6 +93,8 @@ button,input{font:inherit;color:inherit}
 .syl{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 28px}
 .syl details{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px}
 .syl summary{cursor:pointer;font-family:"Baloo 2";font-size:22px}
+.syl ul{padding-left:1.2em}.syl li b{font-weight:800}
+.wk{display:flex;gap:6px;margin:8px 0}.wk span{flex:1;max-width:48px;text-align:center;font-size:13px;font-weight:800;padding:7px 0;border-radius:10px;border:2px solid var(--line);color:var(--mut)}.wk .on{background:var(--sa);border-color:var(--sa);color:#2a1d00}.wk .fz{background:var(--co2);border-color:var(--co2);color:#fff}
 .syl h3{font-size:20px;margin:16px 0 6px}
 .syl ol{margin:0;padding-left:1.4em;columns:2 300px;column-gap:28px}.syl li{break-inside:avoid;margin-bottom:6px}
 .syl li span{color:var(--mut);font-size:14px}
@@ -253,6 +255,8 @@ body{padding-bottom:84px}
 <script src="course-y1.js"></script>
 <script src="course-y2.js"></script>
 <script src="course-y3.js"></script>
+<script src="curriculum.js"></script>
+<script src="news.js"></script>
 <script>
 {
 const U=(window.COURSE||[]).slice();
@@ -261,6 +265,8 @@ const YEARS={1:['Year 1','Beginner · A1 → A2','Greetings to daily routines: t
  3:['Year 3','Intermediate · B1 → B2','The subjunctive, conditionals, hypotheticals, storytelling, formal writing and natural conversation.']};
 const ITEMS=[],byId={};
 U.forEach((u,ui)=>{for(const[t,list]of[['w',u.w],['x',u.x]])list.forEach(e=>{const es=e[0].split('|'),en=e[1].split('|');if(byId[es[0]])return;const it={id:es[0],u:ui,t,es,en};ITEMS.push(it);byId[it.id]=it})});
+const NEWS=(window.NEWS||[]).filter(n=>n&&n.d&&Array.isArray(n.es)&&Array.isArray(n.q)).sort((a,b)=>a.d<b.d?1:-1);
+const CD=u=>(window.CANDO||{})[u.id]||['',''];
 const LEVELS=['Turista','Viajero','Explorador','Aventurero','Conversador','Narrador','Lector','Orador','Experto','Erudito','Maestro','Leyenda'];
 const INT=[0,1,2,4,7,15,30,60];
 
@@ -270,13 +276,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
-const fresh=()=>({v:2,it:{},boss:{},story:{},c:{},badges:{},miss:{},coins:0,pet:{own:{gato:1,none:1,desierto:1},cur:'gato',hat:'none',bg:'desierto'},daily:-9,snd:true,xp:0,streak:0,last:-9,sel:0,year:1,auto:true,slow:false,explore:false,t:0});
+const fresh=()=>({v:2,it:{},boss:{},story:{},c:{},badges:{},miss:{},days:{},news:{},frz:0,coins:0,pet:{own:{gato:1,none:1,desierto:1},cur:'gato',hat:'none',bg:'desierto'},daily:-9,snd:true,xp:0,streak:0,last:-9,sel:0,year:1,auto:true,slow:false,explore:false,t:0});
 /* Items renamed when the course switched to Mexican Spanish: old id -> new id, so saved progress carries over. */
 const RENAME={'Vivo en Madrid.':'Vivo en la Ciudad de México.','¿Tienen agua sin gas?':'¿Tienen agua natural?','todo recto':'todo derecho','Gire a la derecha.':'Dé vuelta a la derecha.','Necesito un boleto para Madrid.':'Necesito un boleto para Guadalajara.','Él es de España y ella es de Chile.':'Él es de Perú y ella es de Chile.',
  'Cuesta ciento veinte euros.':'Cuesta ciento veinte pesos.','el barrio':'la colonia','En mi barrio hay muchos restaurantes.':'En mi colonia hay muchos restaurantes.','lavar los platos':'lavar los trastes','¿Quién lava los platos hoy?':'¿Quién lava los trastes hoy?','el dormitorio':'la recámara','Mi hijo nunca limpia su dormitorio.':'Mi hijo nunca limpia su recámara.','El tren es más rápido que el autobús.':'El metro es más rápido que el camión.','Madrid es tan bonita como Barcelona.':'Guadalajara es tan bonita como Puebla.','añade':'agrega','Añade un poco de sal.':'Agrega un poco de sal.','Hierve el agua y añade la pasta.':'Hierve el agua y agrega la pasta.',
  'Me encantaría vivir en Barcelona.':'Me encantaría vivir en Oaxaca.','Se venden pisos en el centro.':'Se venden departamentos en el centro.','la Nochevieja':'las posadas','En España se comen doce uvas en Nochevieja.':'En México también se comen doce uvas en Año Nuevo.','¿Vosotros vais a la fiesta?':'¿Ustedes van a la fiesta?','Me encantan las tradiciones de otros países.':'En Perú se celebra el Inti Raymi, la fiesta del sol.','El plazo termina el viernes; por lo tanto, debemos darnos prisa.':'El plazo termina el viernes; por lo tanto, debemos apurarnos.','vale':'sale','me da igual':'me da lo mismo','Me da igual, elige tú.':'Me da lo mismo, elige tú.'};
 function migrate(r){if(!r||(r.v!==1&&r.v!==2))return null;const s=Object.assign(fresh(),r);
- if(!s.pet||!s.pet.own)s.pet=fresh().pet;s.c=s.c||{};s.miss=s.miss||{};s.badges=s.badges||{};s.coins=s.coins|0;
+ if(!s.pet||!s.pet.own)s.pet=fresh().pet;s.c=s.c||{};s.miss=s.miss||{};s.days=s.days||{};s.news=s.news||{};s.frz=s.frz|0;s.badges=s.badges||{};s.coins=s.coins|0;
  s.it=Object.assign({},s.it);for(const o in RENAME)if(s.it[o]){if(!s.it[RENAME[o]])s.it[RENAME[o]]=s.it[o];delete s.it[o]}
  for(const id in s.it)if(!byId[id])delete s.it[id];
  if(r.v===1){s.boss={};for(const k in r.boss||{})if(r.boss[k]&&U[+k])s.boss[U[+k].id]=true;s.story={};s.v=2}
@@ -297,7 +303,11 @@ const seenAll=u=>unitItems(u).every(i=>S.it[i.id]);
 const storyDone=u=>(S.story[U[u].id]||0)>=2;
 const mastery=u=>{const its=unitItems(u);return its.filter(i=>(S.it[i.id]||{}).b>=4).length/its.length};
 const dueList=()=>ITEMS.filter(i=>S.it[i.id]&&S.it[i.id].d<=today());
-const streakNow=()=>S.last>=today()-1?S.streak:0;
+const streakNow=()=>(S.last>=today()-1||(S.last===today()-2&&S.frz>0))?S.streak:0;
+function bumpStreak(t){S.days=S.days||{};S.days[t]=1;if(S.last===t)return;
+ if(S.last===t-1)S.streak++;else if(S.last===t-2&&S.frz>0){S.frz--;S.streak++;S.days[t-1]=2}else S.streak=1;
+ S.last=t;for(const d in S.days)if(+d<t-40)delete S.days[d]}
+
 
 /* ================= AUDIO + DICTATION ================= */
 let tts=null,synth=('speechSynthesis' in window)?window.speechSynthesis:null,DICT=null,dictOff=false;
@@ -344,6 +354,7 @@ function renderUnit(){
  const st=S.story[u.id],bossReady=seenAll(i)&&storyDone(i);
  const item=x=>{const s=S.it[x.id],b=s?s.b:0;return `<li><button class="${s?'':'new'}" data-say="${esc(x.es[0])}" aria-label="Hear ${esc(x.es[0])}"><span><b>${esc(x.es[0])}</b><br><em>${esc(x.en[0])}</em></span><span class="pips" title="Strength ${Math.min(b,5)} of 5">${[1,2,3,4,5].map(n=>`<i class="${b>=n?'on':''}"></i>`).join('')}</span></button></li>`};
  $('unit').innerHTML=`<div class="k">${YEARS[u.y][0]} · Unit ${k} of 12${S.boss[u.id]?' · Stamped':''}</div><h2>${esc(u.n)}</h2><div>${esc(u.s)}</div>
+ ${CD(u)[1]?`<p class="tip" style="margin:10px 0;border-color:var(--gd)"><b>${CD(u)[0]} goal</b><br>${esc(CD(u)[1])}</p>`:''}
  <div class="mb"><i style="width:${m*100}%"></i></div><div class="note">${Math.round(m*100)}% mastered · ${met} of ${its.length} met. An item counts as mastered after four correct reviews spread over days.</div>
  ${ok?`<div class="steps">
   <button class="btn" data-go="lesson">${nNew?`1 · Lesson`:'1 · Lesson'}<small>${nNew?`${Math.min(5,nNew)} new · ${nNew} left to meet`:nDue?`${nDue} to review`:'All met. Extra practice'}</small></button>
@@ -358,8 +369,17 @@ function renderUnit(){
  <h3 style="font-size:22px;margin-top:18px">Sentences</h3><ul class="words">${its.filter(x=>x.t==='x').map(item).join('')}</ul>
  ${canSpeak()?'<p class="note">Tap anything to hear it.</p>':''}`}
 function renderSyl(){
- $('syl').innerHTML=`<details><summary>Full 3-year syllabus · 36 units · ${ITEMS.length} words and sentences</summary>${[1,2,3].map(y=>`<h3>${YEARS[y][0]} · ${esc(YEARS[y][1])}</h3><ol>${U.filter(u=>u.y===y).map(u=>`<li><b>${esc(u.n)}</b> · ${esc(u.s)}<br><span>Grammar: ${esc(u.tip[0])} · Story: ${esc(u.r.t)}</span></li>`).join('')}</ol>`).join('')}
- <p class="note">Suggested pace: one stop every 3 to 4 weeks with 15 minutes a day, plus the daily review. That is about 12 stops a year.</p></details>`}
+ $('syl').innerHTML=`<details><summary>Full 3-year syllabus · 36 units · ${ITEMS.length} words and sentences</summary>${[1,2,3].map(y=>`<h3>${YEARS[y][0]} · ${esc(YEARS[y][1])}</h3><ol>${U.filter(u=>u.y===y).map(u=>`<li><b>${esc(u.n)}</b> · ${esc(u.s)}<br><span>${esc(CD(u)[0])} · ${esc(CD(u)[1])}<br>Grammar: ${esc(u.tip[0])}</span></li>`).join('')}</ol>`).join('')}
+ <p class="note">Suggested pace: one stop every 3 to 4 weeks with 15 minutes a day, plus the daily review. That is about 12 stops a year.</p></details><details style="margin-top:12px"><summary>How this course teaches, and the evidence behind it</summary>
+<h3>Aligned to CEFR</h3><p>Every unit has a level (A1 to B2) and an "I can…" goal in the style of the Common European Framework of Reference, the scale behind the Instituto Cervantes curriculum and the DELE exams. A unit is stamped only after you meet every item, pass its story and beat its boss.</p>
+<h3>Methods used</h3><ul>
+<li><b>Retrieval practice.</b> You recall answers instead of rereading them. Testing yourself produces better long-term retention than restudying (Roediger and Karpicke, 2006).</li>
+<li><b>Spaced repetition.</b> Each item returns after 1, 2, 4, 7, 15, 30 and 60 days. Spreading practice out beats cramming (Cepeda et al., 2006). Practice testing and spaced practice were the two techniques rated most useful in a major review (Dunlosky et al., 2013).</li>
+<li><b>Graded difficulty.</b> Each item moves from recognising, to listening, to building, to typing and speaking from memory.</li>
+<li><b>Mixed practice.</b> Reviews and games mix old and new units, which helps you tell similar items apart (Rohrer and Taylor, 2007).</li>
+<li><b>Immediate feedback and error drills.</b> Misses are corrected at once, return the same day and stay in Mis errores until fixed.</li>
+<li><b>Reading and listening in context.</b> Stories and the daily news lesson put known words into connected Spanish.</li></ul>
+<h3>What to expect</h3><p>This course holds about ${ITEMS.length} words and sentences. That is a solid A1 to A2 vocabulary and a grammar path up to B2. Reaching real B1 or B2 also takes a few thousand more words and regular conversation with people, so treat Years 2 and 3 as the grammar spine and add reading, listening and speaking outside the app. No app can guarantee retention; the Missions tab shows your own retention rate so you can see whether it is working.</p></details>`}
 
 /* ================= SESSIONS ================= */
 let R=null;
@@ -381,9 +401,10 @@ function start(mode){
  if(mode==='boss'){items=shuf(its).slice(0,10);q=items.map(i=>({i,k:kindFor(i,(S.it[i.id]||{}).b||0,true)}))}
  if(mode==='daily'){const all=ITEMS.filter(i=>S.it[i.id]);items=shuf(all).sort((a,b)=>S.it[a.id].b-S.it[b.id].b).slice(0,7);q=shuf(items).map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
  if(mode==='errors'){items=shuf(Object.keys(S.miss).map(id=>byId[id]).filter(i=>i&&S.it[i.id])).slice(0,10);q=items.map(i=>({i,k:kindFor(i,Math.max(2,S.it[i.id].b))}))}
+ var story=null;if(mode==='news'){const nw=NEWS[0];if(!nw)return;const set=(nw.v||[]).slice(0,5).map(([es,en])=>({id:es,es:[es],en:[en]}));q=[{k:'story'},...(set.length>=3?[{k:'match',set}]:[]),...shuf(nw.q).map(x=>({k:'q',q:x}))];story={t:nw.t,es:nw.es,en:nw.en,news:nw}}
  if(mode==='story'){const r=U[u].r;q=[{k:'story'},...shuf(r.q).map(x=>({k:'q',q:x}))]}
  if(!q.length)return;
- R={mode,q,pos:0,res:{},wrong:{},ok:0,graded:0,xp0:S.xp,lives:3,state:'ask',cur:null,heard:'',combo:0,newB:[]};$('combo').textContent='';if(mode==='boss'){R.boss=BOSSES[S.sel%BOSSES.length];R.say=pick(TAUNT)}
+ R={mode,q,pos:0,res:{},wrong:{},ok:0,graded:0,xp0:S.xp,lives:3,state:'ask',cur:null,heard:'',combo:0,newB:[]};R.story=story;$('combo').textContent='';if(mode==='boss'){R.boss=BOSSES[S.sel%BOSSES.length];R.say=pick(TAUNT)}
  items.forEach(i=>R.res[i.id]=null);
  $('play').hidden=false;document.body.style.overflow='hidden';next()}
 const core=t=>t.replace(/^[¿¡«"—(]+/,'').replace(/[.,;:!?»")…]+$/,'');
@@ -409,16 +430,16 @@ function next(){
  $('hearts').textContent=R.mode==='boss'?'♥'.repeat(R.lives)+'♡'.repeat(3-R.lives):'';
  const go=$('go');$('pfoot').className='pfoot';$('fb').innerHTML='';
  let h='';
- if(e.k==='story'){const u=U[S.sel],r=u.r,y=u.y;
+ if(e.k==='story'){const u=U[S.sel],r=R.story||u.r,y=R.story?1:u.y;
   h=`<div class="tag">Story · ${y===1?'tap EN to peek at any line':y===2?'try first, then peek if you need to':'Spanish only. The translation unlocks after the questions'}</div>
   <div class="story"><div class="prompt"><h2>${esc(r.t)}</h2>${spkBtn(r.es.join(' '))}</div>
   ${r.es.map((s,n)=>`<p class="sl">${spkBtn(s,'sm')}<span class="tx">${esc(s)}${y<3?`<em id="tr${n}" hidden>${esc(r.en[n])}</em>`:''}</span>${y<3?`<button class="trb" data-tr="${n}" aria-label="Show English">EN</button>`:''}</p>`).join('')}</div>`;
   $('pbody').innerHTML=h;go.hidden=false;go.disabled=false;go.textContent='Answer the questions';return}
  if(e.k==='match'){const L=shuf(e.set),Rr=shuf(e.set);R.m={a:null,left:e.set.length};
   $('pbody').innerHTML=`<div class="tag">Tap the matching pairs</div><div class="mg">${L.map((x,n)=>`<button class="mt" data-m="${esc(x.id)}" data-s="es">${esc(x.es[0])}</button><button class="mt" data-m="${esc(Rr[n].id)}" data-s="en">${esc(Rr[n].en[0])}</button>`).join('')}</div>`;go.hidden=true;return}
- if(e.k==='q'){const x=e.q;h=`<div class="tag">Question ${R.pos} of ${R.q.length-1} · ${esc(U[S.sel].r.t)}</div><div class="prompt">${esc(x[0])}</div>
+ if(e.k==='q'){const x=e.q;h=`<div class="tag">Question · ${esc((R.story||U[S.sel].r).t)}</div><div class="prompt">${esc(x[0])}</div>
   <div class="opts">${shuf([1,2,3]).map(n=>`<button class="opt" data-a="${n===1?1:0}">${esc(x[n])}</button>`).join('')}</div>
-  <details class="note"><summary>Reread the story</summary>${U[S.sel].r.es.map(s=>`<p>${esc(s)}</p>`).join('')}</details>`;
+  <details class="note"><summary>Reread the story</summary>${(R.story||U[S.sel].r).es.map(s=>`<p>${esc(s)}</p>`).join('')}</details>`;
   $('pbody').innerHTML=h;go.hidden=true;return}
  const it=e.i,pool=ITEMS.filter(x=>x!==it&&x.t===it.t),same=shuf(pool.filter(x=>x.u===it.u)),near=shuf(pool.filter(x=>x.u!==it.u&&Math.abs(x.u-it.u)<=3));
  const dis=[...same,...near,...shuf(pool)].filter((x,n,a)=>a.indexOf(x)===n).slice(0,3);
@@ -458,7 +479,7 @@ function grade(ok,note){
  R.exact=false;if(hr<7)C.early=1;if(hr>=22)C.late=1;
  $('combo').textContent=R.combo>=3?'×'+R.combo+' combo':'';
  if(it&&it.id in R.res&&R.res[it.id]!==false)R.res[it.id]=ok;
- const t=today();if(S.last!==t){S.streak=S.last===t-1?S.streak+1:1;S.last=t}
+ const t=today();bumpStreak(t);
  C.best=Math.max(C.best||0,S.streak);gameFx(ok);checkBadges();
  $('pfoot').className='pfoot '+(ok?'ok':'no');
  const head=`<b>${ok?pick(WIN):pick(LOSE)}</b>`;
@@ -483,9 +504,10 @@ async function check(){
  if(it.es.some(x=>plain(norm(x))===plain(a)))return grade(true,'Correct. Watch the accents:<br>');
  grade(false,`You wrote: ${esc(v)}<br>`)}
 function apply(){
- if(!R||['free','speak','story','daily','flash','errors'].includes(R.mode))return;const t=today();
+ if(!R||['free','speak','story','daily','flash','errors','news'].includes(R.mode))return;const t=today();
  for(const id in R.res){const r=R.res[id];if(r===null)continue;const st=S.it[id];
   if(!st){qb('new');S.it[id]=r?{b:2,d:t+INT[2]}:{b:1,d:t+1};continue}
+  S.c.revN=(S.c.revN||0)+1;if(r)S.c.revOk=(S.c.revOk||0)+1;
   if(r){st.b=Math.min(st.b+1,7);st.d=t+INT[st.b]}else{st.b=1;st.d=t+1}}
  R.res={}}
 function finish(){
@@ -493,6 +515,8 @@ function finish(){
  let extra='';
  if(R.mode==='story'){const prev=S.story[u.id];S.story[u.id]=Math.max(prev||0,R.ok);
   extra=`<details open><summary>Translation</summary>${u.r.es.map((s,n)=>`<p><b>${esc(s)}</b><br>${esc(u.r.en[n])}</p>`).join('')}</details>`}
+ if(R.mode==='news'){const nw=R.story.news,fresh1=!(nw.d in S.news);S.news[nw.d]=Math.max(S.news[nw.d]||0,R.ok);if(fresh1){S.xp+=30;S.coins+=10}
+  extra=`${fresh1?'<p><b>Noticias de hoy complete.</b> +30 XP and 10 monedas.</p>':''}<details open><summary>Translation</summary>${nw.es.map((x,n)=>`<p><b>${esc(x)}</b><br>${esc(nw.en[n]||'')}</p>`).join('')}</details><p class="note">Based on a headline from ${esc(nw.src||'the news')}, simplified and rewritten for learners.${/^https:\/\//.test(nw.url||'')?` <a href="${esc(nw.url)}" target="_blank" rel="noopener">Open the source</a>`:''}</p>`}
  const yearDone=first&&U.filter(x=>x.y===u.y).every(x=>x.id===u.id||S.boss[x.id]);
  if(first){S.boss[u.id]=true;S.xp+=yearDone?200:50;if(bu<U.length-1){S.sel=bu+1;S.year=U[bu+1].y}}
  const C=S.c;if(R.mode==='lesson')C.lessons=(C.lessons||0)+1;if(R.mode==='review')C.reviews=(C.reviews||0)+1;
@@ -605,7 +629,12 @@ function qcheck(){const q=qs();let got=0;
  return got}
 function renderQuests(){const q=qs(),days=Object.keys(S.wk.days).length;
  const row=(name,v,g,rew,done)=>`<div class="qr"><span><b>${esc(name)}</b></span><span class="note">${done?'Done ✓':rew}</span><div class="pg"><i style="width:${Math.min(1,v/g)*100}%"></i></div></div>`;
- $('qst').innerHTML=`<div class="box"><h3>Misiones de hoy</h3>${questsToday().map(k=>row(QUESTS[k][0]+(q.done[k]?'':` · ${Math.min(qval(k),QUESTS[k][1])}/${QUESTS[k][1]}`),qval(k),QUESTS[k][1],'+15 🪙 · +20 XP',q.done[k])).join('')}
+ const t=today(),xpT=Math.max(0,qval('xp')),rn=cc('revN'),sk=streakNow(),DN=['Su','Mo','Tu','We','Th','Fr','Sa'];
+ const wk=[6,5,4,3,2,1,0].map(i=>{const d=t-i,v=(S.days||{})[d];return `<span class="${v===2?'fz':v?'on':''}" title="${v===2?'Streak freeze used':v?'Practiced':'No practice'}">${DN[new Date(d*864e5).getUTCDay()]}</span>`}).join('');
+ $('qst').innerHTML=`<div class="box" style="margin-bottom:12px"><h3>Racha: ${sk} day${sk===1?'':'s'}</h3><div class="wk">${wk}</div>
+ ${row(`Daily goal: 30 XP · ${Math.min(xpT,30)}/30`,xpT,30,'',xpT>=30)}
+ <p class="note" style="margin:6px 0">${rn?`Retention: ${Math.round(cc('revOk')/rn*100)}% of ${rn} spaced reviews answered correctly. `:'Retention: shows after your first spaced reviews. '}${Object.values(S.it).filter(x=>x.b>=4).length} of ${ITEMS.length} items mastered · ${dueList().length} due now.</p>
+ <button class="btn gh" id="frzBtn" style="min-height:44px" ${S.coins>=50?'':'disabled'}>Buy a streak freeze · 50 🪙 (you have ${S.frz})</button><p class="note" style="margin:6px 0 0">Practice any day to keep your streak. A freeze covers one missed day.</p></div><div class="box"><h3>Misiones de hoy</h3>${questsToday().map(k=>row(QUESTS[k][0]+(q.done[k]?'':` · ${Math.min(qval(k),QUESTS[k][1])}/${QUESTS[k][1]}`),qval(k),QUESTS[k][1],'+15 🪙 · +20 XP',q.done[k])).join('')}
  ${row(`Weekly mission: practice on 5 days · ${Math.min(days,5)}/5`,days,5,'+100 🪙',S.wk.done)}<p class="note" style="margin:6px 0 0">Three new missions arrive every day.</p></div>`}
 /* ================= GAME LAYER: sounds, cheers, bosses, coins, alebrije, Relámpago ================= */
 const WIN=['¡Órale!','¡Qué padre!','¡Eso!','¡Muy bien!','¡Perfecto!','¡Chido!','¡Excelente!'],LOSE=['¡Híjole! Not quite','¡Casi! Almost','¡Ni modo! Not this time'];
@@ -629,7 +658,8 @@ function gameFx(ok){const mi=R.cur&&R.cur.i;if(mi){if(!ok)S.miss[mi.id]=(S.miss[
 function renderFun(){const n=Object.keys(S.it).length,dd=S.daily===today(),g=n>=4,due=dueList().length,er=Object.keys(S.miss).filter(id=>byId[id]&&S.it[id]).length,lock='Meet 4 items to unlock';
  $('coinN').textContent='🪙 '+S.coins;$('petE').textContent=(PETS[S.pet.cur]||PETS.gato)[0];
  const card=(cls,go,t,d,off)=>`<button class="fc ${cls}" ${go.startsWith('#')?`id="${go.slice(1)}"`:`data-go="${go}"`} ${off?'disabled':''}><b>${t}</b><span>${d}</span></button>`;
- $('fun').innerHTML=card('f1','daily','Reto del día',dd?'Done today. Come back tomorrow':!g?lock:'Daily challenge · your 7 weakest items · +50 XP',!g||dd)
+ const nw=NEWS[0];
+ $('fun').innerHTML=card('f6','news','Noticias de hoy',nw?`${esc(nw.t)} · ${nw.d}${nw.d in S.news?' · done':' · +30 XP'}`:'No news lesson yet',!nw)+card('f1','daily','Reto del día',dd?'Done today. Come back tomorrow':!g?lock:'Daily challenge · your 7 weakest items · +50 XP',!g||dd)
  +card('f3','review','Repaso',due?`${due} due now · spaced review`:'Nothing due. Well done',!due)
  +card('f4','errors','Mis errores',er?`${er} item${er>1?'s':''} you missed · drill until fixed`:'No mistakes waiting',!er)
  +card('f2','g:mix','Relámpago',g?'60 seconds · best '+cc('hi'):lock,!g)
@@ -684,7 +714,7 @@ function pairsTap(mt){if(R.state!=='ask'||mt.disabled)return;const a=R.m.a;
  else{[a,mt].forEach(b=>{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)});R.combo=0;R.t-=2;gameResult(it,false);sfx('no')}
  S.c.combo=Math.max(cc('combo'),R.combo);flashHud()}
 function flashEnd(){const key=GAMES[R.v][1],hi=cc(key),rec=R.score>hi&&R.score>0;S.c[key]=Math.max(hi,R.score);qb('flash',R.score,1);if(R.graded)S.wk.days[qs().d]=1;const xp=Math.min(60,Math.round(R.score/5)),co=Math.round(R.score/20);S.xp+=xp;S.coins+=co;
- const t=today();if(R.graded&&S.last!==t){S.streak=S.last===t-1?S.streak+1:1;S.last=t}S.c.best=Math.max(cc('best'),S.streak);
+ const t=today();if(R.graded)bumpStreak(t);S.c.best=Math.max(cc('best'),S.streak);
  R.state='end';checkBadges();save();$('pb').style.width='0%';$('combo').textContent='';$('hearts').textContent='';
  $('pbody').innerHTML=`<div class="end"><h2>${rec?'¡Nuevo récord!':R.v==='survive'?'¡Se acabó!':'¡Tiempo!'}</h2><p><b style="font-size:44px;font-family:'Baloo 2'">${R.score}</b> points · ${R.ok} correct</p><p>Your best: ${S.c[key]} · +${xp} XP · +${co} monedas</p>
  <p class="note">${R.rev?`${R.rev} due review${R.rev>1?'s':''} done while you played. `:''}${R.missN?`${Object.keys(R.seen).filter(id=>S.miss[id]).length} missed item${R.missN>1?'s':''} sent to Mis errores and today's review.`:'No misses. Nothing sent back for review.'}</p>${R.newB.length?`<div class="newb">${R.newB.map(b=>badgeCard(b,true)).join('')}</div>`:''}</div>`;
@@ -696,7 +726,7 @@ const NI={lesson:IC.star,story:IC.open,speak:IC.mic,boss:IC.gem,done:IC.check,lo
 const ico=([d,fill],col='#fff')=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${fill?`fill="${col}"`:`fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`}><path d="${d}"/></svg>`;
 function pathHTML(){let h='',cur=false,k=0;
  U.forEach((u,i)=>{if(u.y!==S.year)return;k++;const ok=unlocked(i),its=unitItems(i),metN=its.filter(x=>S.it[x.id]).length,nL=Math.ceil(its.length/5),c=UC[i%UC.length],done=!!S.boss[u.id];
-  h+=`<div class="ub" style="background:${ok?c:'var(--lk)'}"><div><small>Unit ${k}${done?' · Stamped ✓':ok?'':' · Locked'}</small><b>${esc(u.n)}</b><span>${esc(u.s)}</span></div><button class="gbtn" data-node="guide" data-u="${i}">Guide</button></div><div class="path">`;
+  h+=`<div class="ub" style="background:${ok?c:'var(--lk)'}"><div><small>Unit ${k}${CD(u)[0]?' · '+CD(u)[0]:''}${done?' · Stamped ✓':ok?'':' · Locked'}</small><b>${esc(u.n)}</b><span>${esc(u.s)}</span></div><button class="gbtn" data-node="guide" data-u="${i}">Guide</button></div><div class="path">`;
   const nodes=[];for(let j=0;j<nL;j++){const d=metN>=Math.min(its.length,(j+1)*5);nodes.push(['lesson',d,ok&&(d||metN>=j*5),'Lesson '+(j+1)])}
   nodes.push(['story',storyDone(i),ok,'Story'],['speak',false,ok&&metN>0,'Speaking'],['boss',done,ok&&seenAll(i)&&storyDone(i),'Boss']);
   nodes.forEach(([m,d,open,label],j)=>{const isCur=open&&!d&&!cur&&m!=='speak';if(isCur)cur=true;const x=Math.round(Math.sin(j*.9)*70),col=open?(d?'#ffb81c':c):'var(--lk)';
@@ -716,6 +746,7 @@ document.addEventListener('click',ev=>{
  const nd=ev.target.closest('[data-node]');if(nd){S.sel=+nd.dataset.u;save();renderUnit();const md=nd.dataset.node;if(md==='guide'||!unlocked(S.sel))return openGuide();start(md);return}
  const g=ev.target.closest('[data-go]');if(g){$('guide').hidden=true;const gm=g.dataset.go;gm.startsWith('g:')?startFlash(gm.slice(2)):start(gm);return}
  if(ev.target.closest('#petCard')){openPet();return}
+ if(ev.target.closest('#frzBtn')){if(S.coins>=50){S.coins-=50;S.frz++;sfx('pop');save();renderHome()}return}
  const by=ev.target.closest('[data-buy]');if(by){const id=by.dataset.buy,k=by.dataset.kind,pr=({cur:PETS,hat:HATS,bg:BGS})[k][id][2];
   if(!S.pet.own[id]){if(S.coins<pr)return;S.coins-=pr;S.pet.own[id]=1;sfx('win')}else sfx('pop');S.pet[k]=id;save();checkBadges();openPet();return}
  const tr=ev.target.closest('[data-tr]');if(tr){const el=$('tr'+tr.dataset.tr);if(el)el.hidden=!el.hidden;return}
