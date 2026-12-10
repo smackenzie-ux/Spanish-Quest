@@ -165,6 +165,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <div class="play" id="play" hidden role="dialog" aria-modal="true" aria-label="Practice">
  <div class="ptop"><button class="x" id="quit" aria-label="Quit">×</button><div class="pbar"><i id="pb"></i></div><span class="combo" id="combo"></span><span class="hearts" id="hearts"></span></div>
+ <div class="stg" id="stg"></div>
  <div class="pbody" id="pbody"></div>
  <div class="pfoot" id="pfoot"><div class="pfin"><div class="fb" id="fb"></div><button class="btn" id="go">Check</button></div></div>
 </div>
@@ -242,6 +243,10 @@ body{padding-bottom:84px}
 .bn{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;padding:6px max(2vw,6px) calc(6px + env(safe-area-inset-bottom,0px))}
 .bn button{flex:1;max-width:130px;min-height:56px;border:2px solid transparent;border-radius:14px;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:800;font-size:13px;color:var(--mut)}
 .bn svg{width:26px;height:26px}.bn button[aria-current=true]{border-color:var(--co2);background:var(--card);color:var(--co2)}
+.stg{max-width:760px;width:100%;margin:0 auto;padding:0 max(4vw,14px);font-weight:800;font-size:13px;color:var(--mut)}
+.plan{padding-left:1.2em;margin:10px 0}.plan li{margin:8px 0}
+.chat{display:flex;flex-direction:column;gap:8px}.bb{align-self:flex-start;max-width:90%;background:var(--card);border:2px solid var(--line);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:18px;display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap}
+.bb.me{align-self:flex-end;background:color-mix(in srgb,var(--co2) 14%,var(--bg));border-radius:16px 16px 4px 16px}.bb small{font-weight:800;color:var(--co2);width:100%;font-size:13px}.bb em{font-style:normal;font-size:14px;color:var(--mut);width:100%}
 .mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .mt{min-height:58px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);font-weight:700;font-size:17px;padding:8px 10px;cursor:pointer}
 .mt.sel{border-color:var(--co2);background:var(--card)}.mt.ok{border-color:var(--gd);background:var(--gdS);opacity:.55}.mt.no{border-color:var(--bd);background:var(--bdS)}
@@ -257,6 +262,7 @@ body{padding-bottom:84px}
 <script src="course-y3.js"></script>
 <script src="curriculum.js"></script>
 <script src="news.js"></script>
+<script src="dialogues.js"></script>
 <script>
 {
 const U=(window.COURSE||[]).slice();
@@ -392,8 +398,13 @@ function start(mode){
  const u=S.sel,t=today(),its=unitItems(u);let q=[],items=[];
  if(mode==='lesson'){const nw=its.filter(i=>!S.it[i.id]).slice(0,5),due=its.filter(i=>S.it[i.id]&&S.it[i.id].d<=t).slice(0,7);
   if(!nw.length&&!due.length)return start('free');
-  nw.forEach(i=>q.push({i,k:'meet'}));
-  q.push(...shuf(nw).map(i=>({i,k:'mcE'})),...(nw.length>=3?[{k:'match',set:nw}]:[]),...shuf([...nw.map(i=>({i,k:canSpeak()?pick(['mcS','listen']):'mcS'})),...due.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))]));items=[...nw,...due]}
+  /* Structured lesson: plan -> new words (present two, practise two) -> grammar -> conversation -> review */
+  const A='1 of 4 · New words',B='2 of 4 · Grammar',C='3 of 4 · Conversation',D=nw.length?'4 of 4 · Review':'Review',metS=its.filter(i=>i.t==='x'&&(S.it[i.id]||nw.includes(i)));
+  q.push({k:'intro',nw,due});
+  for(let a=0;a<nw.length;a+=2){const pr=nw.slice(a,a+2);pr.forEach(i=>q.push({i,k:'meet',st:A}));pr.forEach(i=>q.push({i,k:'mcE',st:A}))}
+  if(nw.length>=3)q.push({k:'match',set:nw,st:A});
+  if(nw.length){q.push({k:'tip',st:B});shuf(metS).slice(0,2).forEach(i=>q.push({i,k:'cloze',st:B}));q.push({k:'dlg',st:C})}
+  q.push(...shuf([...nw.map(i=>({i,k:canSpeak()?pick(['mcS','listen']):'mcS'})),...due.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))]).map(x=>(x.st=D,x)));items=[...nw,...due]}
  if(mode==='review'){items=shuf(dueList()).slice(0,15);q=items.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
  if(mode==='free'){items=shuf(its.filter(i=>S.it[i.id])).slice(0,10);q=items.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
  if(mode==='free'&&items.length>=4)q.splice(2,0,{k:'match',set:items.slice(0,5)});
@@ -425,7 +436,7 @@ function webListen(){
 function next(){
  if(!R)return;stopMic();
  if(R.pos>=R.q.length||(R.mode==='boss'&&(R.lives<=0||R.ok>=8)))return finish();
- const e=R.q[R.pos];R.cur=e;R.state='ask';R.sel=[];R.heard='';
+ const e=R.q[R.pos];R.cur=e;R.state='ask';R.sel=[];R.heard='';$('stg').textContent=e.st?'Step '+e.st:'';
  $('pb').style.width=(R.pos/R.q.length*100)+'%';
  $('hearts').textContent=R.mode==='boss'?'♥'.repeat(R.lives)+'♡'.repeat(3-R.lives):'';
  const go=$('go');$('pfoot').className='pfoot';$('fb').innerHTML='';
@@ -435,6 +446,14 @@ function next(){
   <div class="story"><div class="prompt"><h2>${esc(r.t)}</h2>${spkBtn(r.es.join(' '))}</div>
   ${r.es.map((s,n)=>`<p class="sl">${spkBtn(s,'sm')}<span class="tx">${esc(s)}${y<3?`<em id="tr${n}" hidden>${esc(r.en[n])}</em>`:''}</span>${y<3?`<button class="trb" data-tr="${n}" aria-label="Show English">EN</button>`:''}</p>`).join('')}</div>`;
   $('pbody').innerHTML=h;go.hidden=false;go.disabled=false;go.textContent='Answer the questions';return}
+ if(e.k==='intro'){const u=U[S.sel],n=e.nw.length,dn=e.due.length,g0=$('go');
+  $('pbody').innerHTML=`<div class="tag">${YEARS[u.y][0]} · ${esc(u.n)}${CD(u)[0]?' · '+CD(u)[0]:''}</div><div class="meet"><div class="prompt">${n?'Lesson '+(Math.floor(unitItems(S.sel).filter(x=>S.it[x.id]).length/5)+1):'Review lesson'}</div><p class="sub">Goal: ${esc(CD(u)[1]||u.s)}</p>
+  <ol class="plan">${n?`<li><b>New words</b> · ${n} new ${n===1?'item':'items'}, each practised straight away</li><li><b>Grammar</b> · ${esc(u.tip[0])}</li><li><b>Conversation</b> · use them in a dialogue</li>`:''}<li><b>Review</b> · ${dn?dn+' earlier item'+(dn>1?'s':'')+' due today, plus ':''}recall from memory</li></ol><p class="note">About ${Math.max(3,Math.round((n*4+dn+4)/3))} minutes.</p></div>`;
+  g0.hidden=false;g0.disabled=false;g0.textContent='Start lesson';return}
+ if(e.k==='tip'){const u=U[S.sel],ex=unitItems(S.sel).filter(x=>x.t==='x').slice(0,3),g0=$('go');
+  $('pbody').innerHTML=`<div class="tag">Grammar focus</div><div class="meet"><div class="prompt" style="font-size:28px">${esc(u.tip[0])}</div><p>${esc(u.tip[1])}</p>${ex.length?'<p class="note">Examples</p>'+ex.map(x=>`<p class="sl">${spkBtn(x.es[0],'sm')}<span class="tx">${esc(x.es[0])}<em>${esc(x.en[0])}</em></span></p>`).join(''):''}</div>`;
+  g0.hidden=false;g0.disabled=false;g0.textContent='Practice it';return}
+ if(e.k==='dlg'){const ln=dlgData(U[S.sel]);R.d={lines:ln,blanks:ln.map((l,n)=>n).filter(n=>n%2===1),bi:0};dlgSetup();dlgRender();$('go').hidden=true;return}
  if(e.k==='match'){const L=shuf(e.set),Rr=shuf(e.set);R.m={a:null,left:e.set.length};
   $('pbody').innerHTML=`<div class="tag">Tap the matching pairs</div><div class="mg">${L.map((x,n)=>`<button class="mt" data-m="${esc(x.id)}" data-s="es">${esc(x.es[0])}</button><button class="mt" data-m="${esc(Rr[n].id)}" data-s="en">${esc(Rr[n].en[0])}</button>`).join('')}</div>`;go.hidden=true;return}
  if(e.k==='q'){const x=e.q;h=`<div class="tag">Question · ${esc((R.story||U[S.sel].r).t)}</div><div class="prompt">${esc(x[0])}</div>
@@ -489,7 +508,7 @@ function grade(ok,note){
  if(it&&S.auto&&e.k!=='listen')say(it.es[0]);save()}
 async function check(){
  const e=R.cur,it=e.i;
- if(e.k==='meet'){R.pos++;return next()}
+ if(e.k==='meet'||e.k==='intro'||e.k==='tip'){R.pos++;return next()}
  if(e.k==='story'){R.pos++;return next()}
  if(e.k==='speak'||e.k==='speakR'){
   if(!canDict()){$('self').hidden=false;$('go').hidden=true;$('heard').innerHTML=`<b>${esc(it.es[0])}</b>`;say(it.es[0]);R.state='self';return}
@@ -517,6 +536,7 @@ function finish(){
   extra=`<details open><summary>Translation</summary>${u.r.es.map((s,n)=>`<p><b>${esc(s)}</b><br>${esc(u.r.en[n])}</p>`).join('')}</details>`}
  if(R.mode==='news'){const nw=R.story.news,fresh1=!(nw.d in S.news);S.news[nw.d]=Math.max(S.news[nw.d]||0,R.ok);if(fresh1){S.xp+=30;S.coins+=10}
   extra=`${fresh1?'<p><b>Noticias de hoy complete.</b> +30 XP and 10 monedas.</p>':''}<details open><summary>Translation</summary>${nw.es.map((x,n)=>`<p><b>${esc(x)}</b><br>${esc(nw.en[n]||'')}</p>`).join('')}</details><p class="note">Based on a headline from ${esc(nw.src||'the news')}, simplified and rewritten for learners.${/^https:\/\//.test(nw.url||'')?` <a href="${esc(nw.url)}" target="_blank" rel="noopener">Open the source</a>`:''}</p>`}
+ if(R.mode==='lesson'){const nwL=[...new Set(R.q.filter(x=>x.k==='meet').map(x=>x.i))];if(nwL.length)extra=`<details open><summary>What you learned · ${nwL.length} new</summary>${nwL.map(x=>`<p><b>${esc(x.es[0])}</b> · ${esc(x.en[0])}</p>`).join('')}</details><p class="note">These return tomorrow, then after 2, 4, 7, 15, 30 and 60 days.</p>`}
  const yearDone=first&&U.filter(x=>x.y===u.y).every(x=>x.id===u.id||S.boss[x.id]);
  if(first){S.boss[u.id]=true;S.xp+=yearDone?200:50;if(bu<U.length-1){S.sel=bu+1;S.year=U[bu+1].y}}
  const C=S.c;if(R.mode==='lesson')C.lessons=(C.lessons||0)+1;if(R.mode==='review')C.reviews=(C.reviews||0)+1;
@@ -684,7 +704,7 @@ function gameResult(it,ok){const st=S.it[it.id],t=today();if(!st)return;
  else if(!R.seen[it.id]&&st.d<=t){R.seen[it.id]=1;st.b=Math.min(st.b+1,7);st.d=t+INT[st.b];R.rev++}}
 function startFlash(v='mix'){const pool=ITEMS.filter(i=>S.it[i.id]);if(pool.length<4)return;if(v==='listen'&&!canSpeak())v='mix';
  R={mode:'flash',v,pool,score:0,combo:0,ok:0,graded:0,t:v==='pairs'?75:60,qt:8,qmax:8,lives:3,rev:0,missN:0,seen:{},xp0:S.xp,state:'ask',res:{},newB:[],q:[],pos:0,wrong:{}};
- $('play').hidden=false;document.body.style.overflow='hidden';$('go').hidden=true;$('pfoot').className='pfoot';$('fb').innerHTML='';$('hearts').textContent='';
+ $('play').hidden=false;document.body.style.overflow='hidden';$('stg').textContent='';$('go').hidden=true;$('pfoot').className='pfoot';$('fb').innerHTML='';$('hearts').textContent='';
  clearInterval(flashT);flashT=setInterval(()=>{if(!R||R.mode!=='flash'||R.state==='end')return clearInterval(flashT);
   if(R.v!=='survive'){R.t-=.1;if(R.t<=0){clearInterval(flashT);return flashEnd()}}
   else if(R.state==='ask'){R.qt-=.1;if(R.qt<=0){R.state='wait';flashResolve(false)}}
@@ -720,6 +740,19 @@ function flashEnd(){const key=GAMES[R.v][1],hi=cc(key),rec=R.score>hi&&R.score>0
  <p class="note">${R.rev?`${R.rev} due review${R.rev>1?'s':''} done while you played. `:''}${R.missN?`${Object.keys(R.seen).filter(id=>S.miss[id]).length} missed item${R.missN>1?'s':''} sent to Mis errores and today's review.`:'No misses. Nothing sent back for review.'}</p>${R.newB.length?`<div class="newb">${R.newB.map(b=>badgeCard(b,true)).join('')}</div>`:''}</div>`;
  const go=$('go');go.hidden=false;go.disabled=false;go.textContent='Back to map';if(rec||R.score>=100){party();sfx('win')}}
 
+
+/* ================= CONVERSATION STEP ================= */
+function dlgData(u){const d=(window.DIALOGS||{})[u.id];return d?d.map(([w,es,en])=>({w,es,en})):u.r.es.map((es,n)=>({w:'',es,en:u.r.en[n]}))}
+function dlgSetup(){const D=R.d,cur=D.blanks[D.bi];if(cur==null)return;const toks=D.lines[cur].es.split(' '),c=toks.map((t,n)=>[n,core(t)]).filter(([n,w])=>w.length>=3);
+ const[ix,ans]=c.length?pick(c):[0,core(toks[0])];D.ix=ix;D.ans=ans;
+ const pool=[...new Set(D.lines.flatMap(l=>l.es.split(' ').map(core)).concat(unitItems(S.sel).flatMap(x=>x.es[0].split(' ').map(core))).map(w=>w.toLowerCase()).filter(w=>w.length>=3&&w!==ans.toLowerCase()))];
+ D.opts=shuf([ans,...shuf(pool).slice(0,2)])}
+function dlgRender(){const D=R.d,ln=D.lines,cur=D.blanks[D.bi],upto=cur==null?ln.length-1:cur;let h=`<div class="tag">${cur==null?'Conversation complete':'Complete the conversation'}</div><div class="chat">`;
+ for(let n=0;n<=upto;n++){const l=ln[n];let tx=esc(l.es);
+  if(n===cur)tx=l.es.split(' ').map((t,k)=>k===D.ix?esc(t.replace(D.ans,'\u0000')).replace('\u0000','<span class="blank">?</span>'):esc(t)).join(' ');
+  h+=`<div class="bb ${n%2?'me':''}">${l.w?`<small>${esc(l.w)}</small>`:''}<span>${tx}</span>${n!==cur?spkBtn(l.es,'sm'):''}${cur==null||n!==cur&&n%2===0?`<em>${esc(l.en)}</em>`:''}</div>`}
+ h+='</div>';if(cur!=null)h+=`<div class="opts">${D.opts.map(w=>`<button class="opt dop" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
+ $('pbody').innerHTML=h;const last=$('pbody').querySelector('.chat .bb:last-child');if(last&&last.scrollIntoView)last.scrollIntoView({block:'nearest'})}
 /* ================= LEARNING PATH + TABS ================= */
 const UC=['#1f4fbf','#e0483c','#0f8a5c','#7a2fd6','#b97400','#0b8a9a'];
 const NI={lesson:IC.star,story:IC.open,speak:IC.mic,boss:IC.gem,done:IC.check,lock:['M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',0]};
@@ -751,6 +784,11 @@ document.addEventListener('click',ev=>{
   if(!S.pet.own[id]){if(S.coins<pr)return;S.coins-=pr;S.pet.own[id]=1;sfx('win')}else sfx('pop');S.pet[k]=id;save();checkBadges();openPet();return}
  const tr=ev.target.closest('[data-tr]');if(tr){const el=$('tr'+tr.dataset.tr);if(el)el.hidden=!el.hidden;return}
  if(!R)return;
+ const dp=ev.target.closest('.dop');if(dp&&R.d&&R.state==='ask'){const D=R.d;
+  if(dp.dataset.w.toLowerCase()===D.ans.toLowerCase()){sfx('ok');say(D.lines[D.blanks[D.bi]].es);D.bi++;
+   if(D.blanks[D.bi]==null){R.state='shown';S.xp+=10;S.coins++;dlgRender();$('pfoot').className='pfoot ok';$('fb').innerHTML='<b>'+pick(WIN)+'</b>You completed the conversation';const go=$('go');go.hidden=false;go.disabled=false;go.textContent='Continue';save()}
+   else{dlgSetup();dlgRender()}}
+  else{dp.classList.add('no');dp.disabled=true;sfx('no')}return}
  const mt=ev.target.closest('.mt');if(mt&&R.mode==='flash'){pairsTap(mt);return}
  if(mt&&R.m&&R.state==='ask'&&!mt.disabled){if(mt.dataset.s==='es')say(mt.dataset.m);
   const a=R.m.a;if(!a||a===mt||a.dataset.s===mt.dataset.s){if(a)a.classList.remove('sel');R.m.a=mt;mt.classList.add('sel');return}

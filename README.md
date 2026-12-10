@@ -27,6 +27,7 @@ Units are aligned to CEFR levels with can-do goals. Practice is built on retriev
 | `course-y2.js` | Year 2 content (A2 to B1) |
 | `course-y3.js` | Year 3 content (B1 to B2) |
 | `curriculum.js` | CEFR level and "I can…" goal for each unit |
+| `dialogues.js` | Conversations for the lesson "Conversation" step (Year 1 so far) |
 | `news.js` | Daily news lessons, newest first (latest 7) |
 
 To add or change content, edit the `course-y*.js` files. Each unit lists its words (`w`), sentences (`x`) and story (`r`). Use `|` to separate other accepted answers.
