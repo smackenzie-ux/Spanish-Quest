@@ -1,1 +1,28 @@
-# Spanish-Quest
+# ¡Vamos! Spanish Quest
+
+A free, three-year Mexican Spanish course that runs in the browser: 36 units from complete beginner (A1) to upper-intermediate (B2).
+
+**Play it:** https://smackenzie-ux.github.io/Spanish-Quest/
+
+## What's inside
+
+- **Spaced repetition.** Every word and sentence comes back after 1, 2, 4, 7, 15 and 30 days. Miss one and it returns tomorrow.
+- **Graded exercises.** Multiple choice, listening, fill the gap, sentence building, typing and speaking, getting harder as each item gets stronger.
+- **Stories.** One short story per unit with comprehension questions. English support fades out over the three years.
+- **Speaking.** The microphone listens, scores you out of 100 and shows which words it caught (Chrome, Edge and Safari). Other browsers use "say it, then check yourself".
+- **Badges, streaks, XP and boss challenges.**
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | The whole app: layout, styles and game logic |
+| `course-y1.js` | Year 1 content (A1 to A2) |
+| `course-y2.js` | Year 2 content (A2 to B1) |
+| `course-y3.js` | Year 3 content (B1 to B2) |
+
+To add or change content, edit the `course-y*.js` files. Each unit lists its words (`w`), sentences (`x`) and story (`r`). Use `|` to separate other accepted answers.
+
+## Privacy
+
+There are no accounts, no tracking and no server. Progress is stored only in the visitor's own browser (localStorage). Clearing browser data resets it. Speech recognition is provided by the visitor's browser, which may send audio to the browser maker's speech service; this site never receives or stores audio.
