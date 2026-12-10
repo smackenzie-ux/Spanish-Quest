@@ -10,7 +10,7 @@ A free, three-year Mexican Spanish course that runs in the browser: 36 units fro
 - **Graded exercises.** Multiple choice, listening, fill the gap, sentence building, typing and speaking, getting harder as each item gets stronger.
 - **Stories.** One short story per unit with comprehension questions. English support fades out over the three years.
 - **Speaking.** The microphone listens, scores you out of 100 and shows which words it caught (Chrome, Edge and Safari). Other browsers use "say it, then check yourself".
-- **Badges, streaks, XP and boss challenges.**
+- **Game layer.** Levels, 41 badges, daily and weekly missions, boss battles, a 60-second speed round, and monedas to spend on dressing up your alebrije.
 
 ## Files
 
