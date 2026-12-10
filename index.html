@@ -103,10 +103,7 @@ button,input{font:inherit;color:inherit}
 <section class="fun" id="fun" aria-label="Games"></section>
 <section class="qst" id="qst" aria-label="Missions"></section>
 <div class="yr" id="yr"></div>
-<main class="main">
- <section class="map" aria-label="Course map"><svg id="map" role="group"></svg></section>
- <section class="unit" id="unit" aria-live="polite"></section>
-</main>
+<main class="main" id="mainL"><div id="map" aria-label="Learning path"></div></main>
 <section class="syl" id="syl"></section>
 <footer class="foot">
  <span id="sync">Progress is saved in this browser.</span>
@@ -205,7 +202,7 @@ button,input{font:inherit;color:inherit}
 .lvls{display:flex;flex-wrap:wrap;gap:6px}.lvls span{padding:4px 12px;border-radius:99px;border:2px solid var(--line);font-size:14px}.lvls span.on{background:var(--sa);border-color:var(--sa);color:#2a1d00;font-weight:800}.lvls span.past{background:var(--gdS);border-color:var(--gd)}
 .fc{border:0;border-radius:18px;padding:14px 18px;text-align:left;color:#fff;cursor:pointer;min-height:76px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .fc b{font-family:"Baloo 2";font-size:22px;line-height:1.1}.fc span{font-size:14px}.fc:disabled{opacity:.5;cursor:not-allowed}.fc:active{transform:translateY(3px);box-shadow:none}
-.f1{background:linear-gradient(120deg,#ff5a4e,#ffb81c);color:#2a1d00}.f2{background:linear-gradient(120deg,#1f4fbf,#7a2fd6)}.f3{background:linear-gradient(120deg,#0f8a5c,#1f4fbf)}
+.f1{background:linear-gradient(120deg,#ff5a4e,#ffb81c);color:#2a1d00}.f2{background:linear-gradient(120deg,#1f4fbf,#7a2fd6)}.f3{background:linear-gradient(120deg,#0f8a5c,#1f4fbf)}.f4{background:linear-gradient(120deg,#c8364a,#7a2fd6)}.f5{background:linear-gradient(120deg,#0b8a9a,#0f8a5c)}.f6{background:linear-gradient(120deg,#13203f,#c8364a)}
 .arena{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(120deg,#13203f,#5a1f4d);color:#fff}
 .bossA{font-size:64px;line-height:1;animation:bob 2.4s ease-in-out infinite}.bossA.hit{animation:hit .5s}.bossA.atk{animation:atk .5s}
 @keyframes bob{50%{transform:translateY(-6px)}}@keyframes hit{30%{transform:translateX(12px) rotate(8deg);filter:brightness(2)}}@keyframes atk{40%{transform:scale(1.35)}}
@@ -224,6 +221,33 @@ button,input{font:inherit;color:inherit}
 <div class="case" id="pet" hidden role="dialog" aria-modal="true" aria-label="My alebrije"><div class="in">
  <div class="top"><div><h2>Mi alebrije</h2><p class="note" id="petSum"></p></div><button class="btn gh" id="petX">Back to map</button></div>
  <div id="petBody"></div></div></div>
+<style>
+body{padding-bottom:84px}
+.main{display:block;max-width:600px}
+.unit,.unit:where(*){position:static;max-height:none}
+@media(min-width:880px){.unit{position:static;max-height:none;overflow:visible}}
+.ub{margin:20px 0 8px;border-radius:18px;color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.ub b{display:block;font-family:"Baloo 2";font-size:24px;line-height:1.1}.ub small{font-weight:800}.ub span{font-size:14px}
+.gbtn{flex:none;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.16);color:#fff;border-radius:12px;min-height:44px;padding:6px 14px;font-weight:800;cursor:pointer}
+.path{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 4px}
+.nw{position:relative;display:flex;flex-direction:column;align-items:center}.nw.hc{margin-top:34px}
+.nw small{font-size:13px;color:var(--mut);font-weight:700}
+.pn{width:72px;height:64px;border-radius:50%;border:0;background:var(--c);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 62%,#000);cursor:pointer;display:grid;place-items:center;margin-bottom:10px}
+.pn svg{width:30px;height:30px}.pn:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 62%,#000)}.pn:disabled{cursor:not-allowed}
+.pn.cu{outline:5px solid color-mix(in srgb,var(--c) 32%,transparent);outline-offset:5px}
+.nw .go{position:absolute;top:-36px;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:1px 10px;font-weight:800;color:var(--co2);font-size:14px;animation:bob 1.6s ease-in-out infinite;z-index:1;white-space:nowrap}
+.nw .mas{position:absolute;left:96px;top:0}
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;padding:6px max(2vw,6px) calc(6px + env(safe-area-inset-bottom,0px))}
+.bn button{flex:1;max-width:130px;min-height:56px;border:2px solid transparent;border-radius:14px;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:800;font-size:13px;color:var(--mut)}
+.bn svg{width:26px;height:26px}.bn button[aria-current=true]{border-color:var(--co2);background:var(--card);color:var(--co2)}
+.mg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mt{min-height:58px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);font-weight:700;font-size:17px;padding:8px 10px;cursor:pointer}
+.mt.sel{border-color:var(--co2);background:var(--card)}.mt.ok{border-color:var(--gd);background:var(--gdS);opacity:.55}.mt.no{border-color:var(--bd);background:var(--bdS)}
+</style>
+<div class="case" id="guide" hidden role="dialog" aria-modal="true" aria-label="Unit guide"><div class="in" style="max-width:760px">
+ <div class="top"><span></span><button class="btn gh" id="guideX">Back to path</button></div>
+ <section class="unit" id="unit" aria-live="polite"></section></div></div>
+<nav class="bn" id="bn" aria-label="Sections"></nav>
 <div class="dlg" id="dlg" hidden><div><h3 style="font-size:26px">Reset all progress?</h3><p>This clears every word, story, stamp, XP and your streak. It cannot be undone.</p><div class="acts"><button class="btn cr" id="dlgYes">Reset</button><button class="btn gh" id="dlgNo">Keep my progress</button></div></div></div>
 
 <script src="course-y1.js"></script>
@@ -246,13 +270,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
-const fresh=()=>({v:2,it:{},boss:{},story:{},c:{},badges:{},coins:0,pet:{own:{gato:1,none:1,desierto:1},cur:'gato',hat:'none',bg:'desierto'},daily:-9,snd:true,xp:0,streak:0,last:-9,sel:0,year:1,auto:true,slow:false,explore:false,t:0});
+const fresh=()=>({v:2,it:{},boss:{},story:{},c:{},badges:{},miss:{},coins:0,pet:{own:{gato:1,none:1,desierto:1},cur:'gato',hat:'none',bg:'desierto'},daily:-9,snd:true,xp:0,streak:0,last:-9,sel:0,year:1,auto:true,slow:false,explore:false,t:0});
 /* Items renamed when the course switched to Mexican Spanish: old id -> new id, so saved progress carries over. */
 const RENAME={'Vivo en Madrid.':'Vivo en la Ciudad de México.','¿Tienen agua sin gas?':'¿Tienen agua natural?','todo recto':'todo derecho','Gire a la derecha.':'Dé vuelta a la derecha.','Necesito un boleto para Madrid.':'Necesito un boleto para Guadalajara.','Él es de España y ella es de Chile.':'Él es de Perú y ella es de Chile.',
  'Cuesta ciento veinte euros.':'Cuesta ciento veinte pesos.','el barrio':'la colonia','En mi barrio hay muchos restaurantes.':'En mi colonia hay muchos restaurantes.','lavar los platos':'lavar los trastes','¿Quién lava los platos hoy?':'¿Quién lava los trastes hoy?','el dormitorio':'la recámara','Mi hijo nunca limpia su dormitorio.':'Mi hijo nunca limpia su recámara.','El tren es más rápido que el autobús.':'El metro es más rápido que el camión.','Madrid es tan bonita como Barcelona.':'Guadalajara es tan bonita como Puebla.','añade':'agrega','Añade un poco de sal.':'Agrega un poco de sal.','Hierve el agua y añade la pasta.':'Hierve el agua y agrega la pasta.',
  'Me encantaría vivir en Barcelona.':'Me encantaría vivir en Oaxaca.','Se venden pisos en el centro.':'Se venden departamentos en el centro.','la Nochevieja':'las posadas','En España se comen doce uvas en Nochevieja.':'En México también se comen doce uvas en Año Nuevo.','¿Vosotros vais a la fiesta?':'¿Ustedes van a la fiesta?','Me encantan las tradiciones de otros países.':'En Perú se celebra el Inti Raymi, la fiesta del sol.','El plazo termina el viernes; por lo tanto, debemos darnos prisa.':'El plazo termina el viernes; por lo tanto, debemos apurarnos.','vale':'sale','me da igual':'me da lo mismo','Me da igual, elige tú.':'Me da lo mismo, elige tú.'};
 function migrate(r){if(!r||(r.v!==1&&r.v!==2))return null;const s=Object.assign(fresh(),r);
- if(!s.pet||!s.pet.own)s.pet=fresh().pet;s.c=s.c||{};s.badges=s.badges||{};s.coins=s.coins|0;
+ if(!s.pet||!s.pet.own)s.pet=fresh().pet;s.c=s.c||{};s.miss=s.miss||{};s.badges=s.badges||{};s.coins=s.coins|0;
  s.it=Object.assign({},s.it);for(const o in RENAME)if(s.it[o]){if(!s.it[RENAME[o]])s.it[RENAME[o]]=s.it[o];delete s.it[o]}
  for(const id in s.it)if(!byId[id])delete s.it[id];
  if(r.v===1){s.boss={};for(const k in r.boss||{})if(r.boss[k]&&U[+k])s.boss[U[+k].id]=true;s.story={};s.v=2}
@@ -305,34 +329,14 @@ function speechGrade(heards,it){let best={sc:-1,words:[],heard:heards[0]||''};
 function renderHome(){
  const lv=Math.floor(S.xp/300);$('lvl').textContent=(lv+1)+' · '+LEVELS[Math.min(lv,LEVELS.length-1)];
  $('xpb').style.width=(S.xp%300)/3+'%';const sk=streakNow();$('stk').textContent=sk+(sk===1?' day':' days');
- renderFun();renderQuests();$('optSnd').checked=S.snd;
+ renderFun();renderQuests();applyTab();$('optSnd').checked=S.snd;
  $('bdgN').textContent=Object.keys(S.badges).length+' / '+BADGES.length;
  const dn=dueList().length;$('dueN').textContent=dn;$('revBtn').disabled=!dn;
  $('optAuto').checked=S.auto;$('optSlow').checked=S.slow;$('optExp').checked=S.explore;
  $('tabs').innerHTML=[1,2,3].map(y=>{const us=U.map((u,i)=>i).filter(i=>U[i].y===y),d=us.filter(i=>S.boss[U[i].id]).length;
   return `<button class="tab" role="tab" data-year="${y}" aria-selected="${S.year===y}"><b>${YEARS[y][0]}</b><small>${YEARS[y][1].split(' · ')[1]} · ${d}/${us.length} stamped</small></button>`}).join('');
  $('yr').innerHTML=`<h2>${YEARS[S.year][0]}: ${esc(YEARS[S.year][1].split(' · ')[0])}</h2><p>${esc(YEARS[S.year][2])}</p>`;
- // map of this year's road
- const idx=U.map((u,i)=>i).filter(i=>U[i].y===S.year);
- const W=360,H=70+idx.length*92,P=idx.map((g,k)=>[180+Math.sin(k*1.15)*95,50+k*92]);
- let d=`M${P[0][0]} ${P[0][1]}`;for(let k=1;k<P.length;k++)d+=` C${P[k-1][0]} ${P[k-1][1]+46},${P[k][0]} ${P[k][1]-46},${P[k][0]} ${P[k][1]}`;
- const cur=U.findIndex((u,i)=>unlocked(i)&&!S.boss[u.id]);
- let h=`<defs><pattern id="az" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#ffb81c"/><circle cx="8" cy="8" r="4" fill="none" stroke="#c97f00" stroke-width="1.6"/><path d="M0 0L16 16M16 0L0 16" stroke="#ffd36a" stroke-width="1.2"/></pattern></defs>
- <path d="${d}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 16"/>`;
- idx.forEach((i,k)=>{const u=U[i],[x,y]=P[k],ok=unlocked(i),done=!!S.boss[u.id],m=mastery(i),C=2*Math.PI*39;
-  const left=x<180,lx=left?x+52:x-52,an=left?'start':'end';
-  h+=`<g class="nd" tabindex="0" role="button" data-u="${i}" aria-label="Unit ${k+1}: ${esc(u.n)}${ok?'':' (locked)'}">
-  ${i===cur?`<circle class="pulse" cx="${x}" cy="${y}" r="40" fill="var(--sa)" opacity=".5"/>`:''}
-  <circle cx="${x}" cy="${y+5}" r="33" fill="${ok?(done?'#b97f00':'#12307a'):'var(--line)'}"/>
-  <circle cx="${x}" cy="${y}" r="33" fill="${done?'url(#az)':ok?'#1f4fbf':'var(--lk)'}"/>
-  <circle cx="${x-9}" cy="${y-12}" r="9" fill="#fff" opacity=".18"/>
-  <circle class="sel" cx="${x}" cy="${y}" r="39" fill="none" stroke="${S.sel===i?'var(--cr)':'transparent'}" stroke-width="4"/>
-  ${m>0&&S.sel!==i?`<circle cx="${x}" cy="${y}" r="39" fill="none" stroke="var(--gd)" stroke-width="4" stroke-dasharray="${C*m} ${C}" transform="rotate(-90 ${x} ${y})"/>`:''}
-  ${ok?`<text x="${x}" y="${y+8}" text-anchor="middle" style="font-size:24px;fill:${done?'#3a2600':'#fff'}">${done?'✓':k+1}</text>`
-   :`<path d="M${x-9} ${y-1}h18v13h-18z M${x-5} ${y-1}v-5a5 5 0 0 1 10 0v5" fill="none" stroke="var(--mut)" stroke-width="3"/>`}
-  <text x="${lx}" y="${y+2}" text-anchor="${an}">${esc(u.n)}</text>
-  <text class="s" x="${lx}" y="${y+20}" text-anchor="${an}">${done?'Stamped':ok?Math.round(m*100)+'% mastered':'Locked'}</text></g>`});
- const svg=$('map');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+ $('map').innerHTML=pathHTML();
  renderUnit()}
 function renderUnit(){
  const i=S.sel,u=U[i],its=unitItems(i),ok=unlocked(i),k=U.filter((x,j)=>j<=i&&x.y===u.y).length;
@@ -369,12 +373,14 @@ function start(mode){
  if(mode==='lesson'){const nw=its.filter(i=>!S.it[i.id]).slice(0,5),due=its.filter(i=>S.it[i.id]&&S.it[i.id].d<=t).slice(0,7);
   if(!nw.length&&!due.length)return start('free');
   nw.forEach(i=>q.push({i,k:'meet'}));
-  q.push(...shuf(nw).map(i=>({i,k:'mcE'})),...shuf([...nw.map(i=>({i,k:canSpeak()?pick(['mcS','listen']):'mcS'})),...due.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))]));items=[...nw,...due]}
+  q.push(...shuf(nw).map(i=>({i,k:'mcE'})),...(nw.length>=3?[{k:'match',set:nw}]:[]),...shuf([...nw.map(i=>({i,k:canSpeak()?pick(['mcS','listen']):'mcS'})),...due.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))]));items=[...nw,...due]}
  if(mode==='review'){items=shuf(dueList()).slice(0,15);q=items.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
  if(mode==='free'){items=shuf(its.filter(i=>S.it[i.id])).slice(0,10);q=items.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
+ if(mode==='free'&&items.length>=4)q.splice(2,0,{k:'match',set:items.slice(0,5)});
  if(mode==='speak'){items=shuf(its.filter(i=>S.it[i.id])).slice(0,8);q=items.map(i=>({i,k:S.it[i.id].b>=4||i.t==='w'&&S.it[i.id].b>=3?'speak':'speakR'}))}
  if(mode==='boss'){items=shuf(its).slice(0,10);q=items.map(i=>({i,k:kindFor(i,(S.it[i.id]||{}).b||0,true)}))}
  if(mode==='daily'){const all=ITEMS.filter(i=>S.it[i.id]);items=shuf(all).sort((a,b)=>S.it[a.id].b-S.it[b.id].b).slice(0,7);q=shuf(items).map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
+ if(mode==='errors'){items=shuf(Object.keys(S.miss).map(id=>byId[id]).filter(i=>i&&S.it[i.id])).slice(0,10);q=items.map(i=>({i,k:kindFor(i,Math.max(2,S.it[i.id].b))}))}
  if(mode==='story'){const r=U[u].r;q=[{k:'story'},...shuf(r.q).map(x=>({k:'q',q:x}))]}
  if(!q.length)return;
  R={mode,q,pos:0,res:{},wrong:{},ok:0,graded:0,xp0:S.xp,lives:3,state:'ask',cur:null,heard:'',combo:0,newB:[]};$('combo').textContent='';if(mode==='boss'){R.boss=BOSSES[S.sel%BOSSES.length];R.say=pick(TAUNT)}
@@ -408,6 +414,8 @@ function next(){
   <div class="story"><div class="prompt"><h2>${esc(r.t)}</h2>${spkBtn(r.es.join(' '))}</div>
   ${r.es.map((s,n)=>`<p class="sl">${spkBtn(s,'sm')}<span class="tx">${esc(s)}${y<3?`<em id="tr${n}" hidden>${esc(r.en[n])}</em>`:''}</span>${y<3?`<button class="trb" data-tr="${n}" aria-label="Show English">EN</button>`:''}</p>`).join('')}</div>`;
   $('pbody').innerHTML=h;go.hidden=false;go.disabled=false;go.textContent='Answer the questions';return}
+ if(e.k==='match'){const L=shuf(e.set),Rr=shuf(e.set);R.m={a:null,left:e.set.length};
+  $('pbody').innerHTML=`<div class="tag">Tap the matching pairs</div><div class="mg">${L.map((x,n)=>`<button class="mt" data-m="${esc(x.id)}" data-s="es">${esc(x.es[0])}</button><button class="mt" data-m="${esc(Rr[n].id)}" data-s="en">${esc(Rr[n].en[0])}</button>`).join('')}</div>`;go.hidden=true;return}
  if(e.k==='q'){const x=e.q;h=`<div class="tag">Question ${R.pos} of ${R.q.length-1} · ${esc(U[S.sel].r.t)}</div><div class="prompt">${esc(x[0])}</div>
   <div class="opts">${shuf([1,2,3]).map(n=>`<button class="opt" data-a="${n===1?1:0}">${esc(x[n])}</button>`).join('')}</div>
   <details class="note"><summary>Reread the story</summary>${U[S.sel].r.es.map(s=>`<p>${esc(s)}</p>`).join('')}</details>`;
@@ -475,7 +483,7 @@ async function check(){
  if(it.es.some(x=>plain(norm(x))===plain(a)))return grade(true,'Correct. Watch the accents:<br>');
  grade(false,`You wrote: ${esc(v)}<br>`)}
 function apply(){
- if(!R||['free','speak','story','daily','flash'].includes(R.mode))return;const t=today();
+ if(!R||['free','speak','story','daily','flash','errors'].includes(R.mode))return;const t=today();
  for(const id in R.res){const r=R.res[id];if(r===null)continue;const st=S.it[id];
   if(!st){qb('new');S.it[id]=r?{b:2,d:t+INT[2]}:{b:1,d:t+1};continue}
   if(r){st.b=Math.min(st.b+1,7);st.d=t+INT[st.b]}else{st.b=1;st.d=t+1}}
@@ -614,48 +622,111 @@ function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)retur
  for(let i=0;i<46;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.5+'s';d.style.animationDuration=1.4+Math.random()*1.2+'s';document.body.append(d);setTimeout(()=>d.remove(),3400)}}
 const petTile=big=>{const p=S.pet,b=BGS[p.bg]||BGS.desierto;return `<div class="pt ${big?'big':''}" style="background:${b[0]}"><span class="pe">${(PETS[p.cur]||PETS.gato)[0]}</span><span class="ph">${(HATS[p.hat]||HATS.none)[0]}</span></div>`};
 const arena=()=>`<div class="arena"><div class="bossA" id="bossA">${R.boss[0]}</div><div class="bside"><b>${esc(R.boss[1])}</b><div class="hpbar" title="Boss health"><i id="bossHp" style="width:${(8-R.ok)/8*100}%"></i></div><div class="bubble" id="bossSay">${esc(R.say)}</div></div>${petTile()}</div>`;
-function gameFx(ok){const q=qs();S.wk.days[q.d]=1;if(ok){qb('ok');if(R.cur.k.startsWith('speak'))qb('speak')}qb('combo',R.combo,1);if(ok)S.coins++;sfx(ok?'ok':'no');
+function gameFx(ok){const mi=R.cur&&R.cur.i;if(mi){if(!ok)S.miss[mi.id]=(S.miss[mi.id]||0)+1;else if(R.mode==='errors'&&S.miss[mi.id]){if(--S.miss[mi.id]<=0)delete S.miss[mi.id]}}
+ const q=qs();S.wk.days[q.d]=1;if(ok){qb('ok');if(R.cur.k.startsWith('speak'))qb('speak')}qb('combo',R.combo,1);if(ok)S.coins++;sfx(ok?'ok':'no');
  if(R.mode==='boss'){const a=$('bossA'),hp=$('bossHp'),b=$('bossSay');if(a){a.classList.remove('hit','atk');void a.offsetWidth;a.classList.add(ok?'hit':'atk')}
   if(hp)hp.style.width=Math.max(0,(8-R.ok)/8*100)+'%';R.say=pick(ok?OUCH:LAUGH);if(b)b.textContent=R.say;if(ok)sfx('hit')}}
-function renderFun(){const n=Object.keys(S.it).length,dd=S.daily===today();
+function renderFun(){const n=Object.keys(S.it).length,dd=S.daily===today(),g=n>=4,due=dueList().length,er=Object.keys(S.miss).filter(id=>byId[id]&&S.it[id]).length,lock='Meet 4 items to unlock';
  $('coinN').textContent='🪙 '+S.coins;$('petE').textContent=(PETS[S.pet.cur]||PETS.gato)[0];
- $('fun').innerHTML=`<button class="fc f1" data-go="daily" ${n>=4&&!dd?'':'disabled'}><b>Reto del día</b><span>${dd?'Done today. Come back tomorrow':n<4?'Meet 4 items to unlock':'Daily challenge · 7 questions · +50 XP · +20 monedas'}</span></button>
- <button class="fc f2" data-go="flash" ${n>=4?'':'disabled'}><b>Relámpago</b><span>${n<4?'Meet 4 items to unlock':'60-second speed round · your best: '+cc('hi')}</span></button>
- <button class="fc f3" id="petCard"><b>Mi alebrije</b><span>${Object.keys(S.pet.own).length} of ${Object.keys(PETS).length+Object.keys(HATS).length+Object.keys(BGS).length} collected · spend your monedas</span></button>`}
+ const card=(cls,go,t,d,off)=>`<button class="fc ${cls}" ${go.startsWith('#')?`id="${go.slice(1)}"`:`data-go="${go}"`} ${off?'disabled':''}><b>${t}</b><span>${d}</span></button>`;
+ $('fun').innerHTML=card('f1','daily','Reto del día',dd?'Done today. Come back tomorrow':!g?lock:'Daily challenge · your 7 weakest items · +50 XP',!g||dd)
+ +card('f3','review','Repaso',due?`${due} due now · spaced review`:'Nothing due. Well done',!due)
+ +card('f4','errors','Mis errores',er?`${er} item${er>1?'s':''} you missed · drill until fixed`:'No mistakes waiting',!er)
+ +card('f2','g:mix','Relámpago',g?'60 seconds · best '+cc('hi'):lock,!g)
+ +(canSpeak()?card('f5','g:listen','Oído veloz',g?'60 seconds of listening · best '+cc('hiL'):lock,!g):'')
+ +card('f6','g:survive','Sobrevive',g?'3 lives, clock speeds up · best '+cc('hiS'):lock,!g)
+ +card('f2','g:pairs','Parejas',g?'75-second pair matching · best '+cc('hiP'):lock,!g)
+ +card('f3','#petCard','Mi alebrije',`${Object.keys(S.pet.own).length} collected · spend your monedas`)
+ +`<p class="note" style="grid-column:1/-1;margin:0">Timed games choose due, weak and missed items first. A right answer on a due item counts as its review; a miss comes back today.</p>`}
 function openPet(){$('petSum').textContent=`You have ${S.coins} monedas. Earn 1 per correct answer, plus bonuses for bosses, badges and daily challenges.`;
  const row=(t,map,kind)=>`<h3>${t}</h3><div class="wr">${Object.entries(map).map(([id,[e,name,price]])=>{const own=S.pet.own[id],on=S.pet[kind]===id;
   return `<button class="wi ${on?'on':''}" data-buy="${id}" data-kind="${kind}" ${own||S.coins>=price?'':'disabled'}>${kind==='bg'?`<span class="sw" style="background:${e}"></span>`:(e||'✖️')}<small>${name}</small><small>${on?'Wearing':own?'Owned':'🪙 '+price}</small></button>`}).join('')}</div>`;
  $('petBody').innerHTML=petTile(1)+row('Alebrijes',PETS,'cur')+row('Sombreros y más',HATS,'hat')+row('Fondos (backgrounds)',BGS,'bg');
  $('pet').hidden=false;document.body.style.overflow='hidden'}
 let flashT=0;const mult=()=>R.combo>=10?4:R.combo>=6?3:R.combo>=3?2:1;
-function startFlash(){const pool=ITEMS.filter(i=>S.it[i.id]);if(pool.length<4)return;
- R={mode:'flash',pool,score:0,combo:0,ok:0,graded:0,t:60,xp0:S.xp,state:'ask',res:{},newB:[],q:[],pos:0,wrong:{}};
+/* Timed games. They pull due, weak and previously missed items first. A correct answer on a due item counts as its review;
+   a miss drops the item one box and makes it due today, so it returns in the daily review and in Mis errores. */
+const GAMES={mix:['Relámpago','hi'],listen:['Oído veloz','hiL'],survive:['Sobrevive','hiS'],pairs:['Parejas','hiP']};
+function gamePick(pool,not){const t=today(),c=pool.filter(i=>i!==not&&!(Array.isArray(not)&&not.includes(i))),w=c.map(i=>{const x=S.it[i.id];return (x.d<=t?4:1)+(x.b<=2?2:0)+(S.miss[i.id]?3:0)});
+ let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<c.length;k++){r-=w[k];if(r<=0)return c[k]}return c[0]}
+function gameResult(it,ok){const st=S.it[it.id],t=today();if(!st)return;
+ if(!ok){S.miss[it.id]=(S.miss[it.id]||0)+1;if(!R.seen[it.id]){st.b=Math.max(1,st.b-1);st.d=t}R.seen[it.id]=1;R.missN++}
+ else if(!R.seen[it.id]&&st.d<=t){R.seen[it.id]=1;st.b=Math.min(st.b+1,7);st.d=t+INT[st.b];R.rev++}}
+function startFlash(v='mix'){const pool=ITEMS.filter(i=>S.it[i.id]);if(pool.length<4)return;if(v==='listen'&&!canSpeak())v='mix';
+ R={mode:'flash',v,pool,score:0,combo:0,ok:0,graded:0,t:v==='pairs'?75:60,qt:8,qmax:8,lives:3,rev:0,missN:0,seen:{},xp0:S.xp,state:'ask',res:{},newB:[],q:[],pos:0,wrong:{}};
  $('play').hidden=false;document.body.style.overflow='hidden';$('go').hidden=true;$('pfoot').className='pfoot';$('fb').innerHTML='';$('hearts').textContent='';
- clearInterval(flashT);flashT=setInterval(()=>{if(!R||R.mode!=='flash'||R.state==='end')return clearInterval(flashT);R.t-=.1;if(R.t<=0){clearInterval(flashT);flashEnd()}else flashHud()},100);flashQ()}
-function flashHud(){$('pb').style.width=Math.max(0,R.t/60*100)+'%';$('combo').textContent=R.score+' pts'+(R.combo>=3?' · ×'+mult():'')}
-function flashQ(){const it=pick(R.pool),toEn=Math.random()<.5,key=toEn?'en':'es';
+ clearInterval(flashT);flashT=setInterval(()=>{if(!R||R.mode!=='flash'||R.state==='end')return clearInterval(flashT);
+  if(R.v!=='survive'){R.t-=.1;if(R.t<=0){clearInterval(flashT);return flashEnd()}}
+  else if(R.state==='ask'){R.qt-=.1;if(R.qt<=0){R.state='wait';flashResolve(false)}}
+  flashHud()},100);
+ v==='pairs'?pairsBoard():flashQ()}
+function flashHud(){$('pb').style.width=Math.max(0,(R.v==='survive'?R.qt/R.qmax:R.t/(R.v==='pairs'?75:60))*100)+'%';$('combo').textContent=R.score+' pts'+(R.combo>=3?' · ×'+mult():'');
+ $('hearts').textContent=R.v==='survive'?'♥'.repeat(Math.max(0,R.lives))+'♡'.repeat(3-Math.max(0,R.lives)):''}
+function flashQ(){const it=gamePick(R.pool,R.cur&&R.cur.i),lis=R.v==='listen',toEn=lis||Math.random()<.5,key=toEn?'en':'es';
  const dis=shuf(ITEMS.filter(x=>x!==it&&x.t===it.t&&Math.abs(x.u-it.u)<=3)).slice(0,3);R.cur={i:it,k:'flash'};R.state='ask';
- $('pbody').innerHTML=`<div class="tag">Relámpago · ${toEn?'What does this mean?':'How do you say…'}</div><div class="prompt">${esc(it[toEn?'es':'en'][0])}</div><div class="opts">${shuf([it,...dis]).map(x=>`<button class="opt" data-a="${x===it?1:0}">${esc(x[key][0])}</button>`).join('')}</div>`;flashHud()}
-function flashAnswer(o){if(R.state!=='ask')return;R.state='wait';const ok=o.dataset.a==='1';o.classList.add(ok?'ok':'no');R.graded++;
- if(ok){R.ok++;R.combo++;R.score+=10*mult();S.coins++;qb('ok');qb('combo',R.combo,1);sfx('ok')}else{R.combo=0;R.t-=3;sfx('no');document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.a==='1')b.classList.add('ok')})}
+ if(R.v==='survive'){R.qmax=Math.max(3,8-.25*R.ok);R.qt=R.qmax}
+ $('pbody').innerHTML=`<div class="tag">${GAMES[R.v][0]} · ${lis?'Listen and pick the meaning':toEn?'What does this mean?':'How do you say…'}</div><div class="prompt">${lis?spkBtn(it.es[0],'big'):esc(it[toEn?'es':'en'][0])}</div><div class="opts">${shuf([it,...dis]).map(x=>`<button class="opt" data-a="${x===it?1:0}">${esc(x[key][0])}</button>`).join('')}</div>`;
+ if(lis)say(it.es[0]);flashHud()}
+function flashAnswer(o){if(R.state!=='ask')return;R.state='wait';const ok=o.dataset.a==='1';o.classList.add(ok?'ok':'no');flashResolve(ok)}
+function flashResolve(ok){R.graded++;gameResult(R.cur.i,ok);
+ if(ok){R.ok++;R.combo++;R.score+=10*mult();S.coins++;qb('ok');qb('combo',R.combo,1);sfx('ok')}
+ else{R.combo=0;if(R.v==='survive')R.lives--;else R.t-=3;sfx('no');document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.a==='1')b.classList.add('ok')})}
  S.c.combo=Math.max(cc('combo'),R.combo);flashHud();
- setTimeout(()=>{if(R&&R.mode==='flash'&&R.state==='wait')flashQ()},ok?250:800)}
-function flashEnd(){const hi=cc('hi'),rec=R.score>hi&&R.score>0;S.c.hi=Math.max(hi,R.score);qb('flash',R.score,1);if(R.graded)S.wk.days[qs().d]=1;const xp=Math.min(60,Math.round(R.score/5)),co=Math.round(R.score/20);S.xp+=xp;S.coins+=co;
+ if(R.v==='survive'&&R.lives<=0){setTimeout(()=>{if(R&&R.mode==='flash'&&R.state==='wait')flashEnd()},900);return}
+ setTimeout(()=>{if(R&&R.mode==='flash'&&R.state==='wait')flashQ()},ok?250:900)}
+function pairsBoard(){const set=[];while(set.length<4){const it=gamePick(R.pool,set);if(!it)break;set.push(it)}
+ const L=shuf(set),Rr=shuf(set);R.m={a:null,left:set.length};R.state='ask';R.cur=null;
+ $('pbody').innerHTML=`<div class="tag">Parejas · match the pairs before time runs out</div><div class="mg">${L.map((x,n)=>`<button class="mt" data-m="${esc(x.id)}" data-s="es">${esc(x.es[0])}</button><button class="mt" data-m="${esc(Rr[n].id)}" data-s="en">${esc(Rr[n].en[0])}</button>`).join('')}</div>`;flashHud()}
+function pairsTap(mt){if(R.state!=='ask'||mt.disabled)return;const a=R.m.a;
+ if(!a||a===mt||a.dataset.s===mt.dataset.s){if(a)a.classList.remove('sel');R.m.a=mt;mt.classList.add('sel');return}
+ a.classList.remove('sel');R.m.a=null;R.graded++;const es=a.dataset.s==='es'?a:mt,it=byId[es.dataset.m];
+ if(a.dataset.m===mt.dataset.m){[a,mt].forEach(b=>{b.classList.add('ok');b.disabled=true});R.ok++;R.combo++;R.score+=10*mult();S.coins++;qb('ok');qb('combo',R.combo,1);gameResult(it,true);sfx('ok');if(--R.m.left===0){R.score+=20;pairsBoard()}}
+ else{[a,mt].forEach(b=>{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),450)});R.combo=0;R.t-=2;gameResult(it,false);sfx('no')}
+ S.c.combo=Math.max(cc('combo'),R.combo);flashHud()}
+function flashEnd(){const key=GAMES[R.v][1],hi=cc(key),rec=R.score>hi&&R.score>0;S.c[key]=Math.max(hi,R.score);qb('flash',R.score,1);if(R.graded)S.wk.days[qs().d]=1;const xp=Math.min(60,Math.round(R.score/5)),co=Math.round(R.score/20);S.xp+=xp;S.coins+=co;
  const t=today();if(R.graded&&S.last!==t){S.streak=S.last===t-1?S.streak+1:1;S.last=t}S.c.best=Math.max(cc('best'),S.streak);
- R.state='end';checkBadges();save();$('pb').style.width='0%';$('combo').textContent='';
- $('pbody').innerHTML=`<div class="end"><h2>${rec?'¡Nuevo récord!':'¡Tiempo!'}</h2><p><b style="font-size:44px;font-family:'Baloo 2'">${R.score}</b> points · ${R.ok} correct</p><p>Your best: ${S.c.hi} · +${xp} XP · +${co} monedas</p>${R.newB.length?`<div class="newb">${R.newB.map(b=>badgeCard(b,true)).join('')}</div>`:''}</div>`;
+ R.state='end';checkBadges();save();$('pb').style.width='0%';$('combo').textContent='';$('hearts').textContent='';
+ $('pbody').innerHTML=`<div class="end"><h2>${rec?'¡Nuevo récord!':R.v==='survive'?'¡Se acabó!':'¡Tiempo!'}</h2><p><b style="font-size:44px;font-family:'Baloo 2'">${R.score}</b> points · ${R.ok} correct</p><p>Your best: ${S.c[key]} · +${xp} XP · +${co} monedas</p>
+ <p class="note">${R.rev?`${R.rev} due review${R.rev>1?'s':''} done while you played. `:''}${R.missN?`${Object.keys(R.seen).filter(id=>S.miss[id]).length} missed item${R.missN>1?'s':''} sent to Mis errores and today's review.`:'No misses. Nothing sent back for review.'}</p>${R.newB.length?`<div class="newb">${R.newB.map(b=>badgeCard(b,true)).join('')}</div>`:''}</div>`;
  const go=$('go');go.hidden=false;go.disabled=false;go.textContent='Back to map';if(rec||R.score>=100){party();sfx('win')}}
+
+/* ================= LEARNING PATH + TABS ================= */
+const UC=['#1f4fbf','#e0483c','#0f8a5c','#7a2fd6','#b97400','#0b8a9a'];
+const NI={lesson:IC.star,story:IC.open,speak:IC.mic,boss:IC.gem,done:IC.check,lock:['M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',0]};
+const ico=([d,fill],col='#fff')=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${fill?`fill="${col}"`:`fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"`}><path d="${d}"/></svg>`;
+function pathHTML(){let h='',cur=false,k=0;
+ U.forEach((u,i)=>{if(u.y!==S.year)return;k++;const ok=unlocked(i),its=unitItems(i),metN=its.filter(x=>S.it[x.id]).length,nL=Math.ceil(its.length/5),c=UC[i%UC.length],done=!!S.boss[u.id];
+  h+=`<div class="ub" style="background:${ok?c:'var(--lk)'}"><div><small>Unit ${k}${done?' · Stamped ✓':ok?'':' · Locked'}</small><b>${esc(u.n)}</b><span>${esc(u.s)}</span></div><button class="gbtn" data-node="guide" data-u="${i}">Guide</button></div><div class="path">`;
+  const nodes=[];for(let j=0;j<nL;j++){const d=metN>=Math.min(its.length,(j+1)*5);nodes.push(['lesson',d,ok&&(d||metN>=j*5),'Lesson '+(j+1)])}
+  nodes.push(['story',storyDone(i),ok,'Story'],['speak',false,ok&&metN>0,'Speaking'],['boss',done,ok&&seenAll(i)&&storyDone(i),'Boss']);
+  nodes.forEach(([m,d,open,label],j)=>{const isCur=open&&!d&&!cur&&m!=='speak';if(isCur)cur=true;const x=Math.round(Math.sin(j*.9)*70),col=open?(d?'#ffb81c':c):'var(--lk)';
+   h+=`<div class="nw ${isCur?'hc':''}" style="transform:translateX(${x}px)">${isCur?`<span class="go">${m==='boss'?'BOSS FIGHT':'START'}</span><span class="mas">${petTile()}</span>`:''}<button class="pn ${isCur?'cu':''}" style="--c:${col}" data-node="${m==='lesson'&&d?'free':m}" data-u="${i}" ${open?'':'disabled'} aria-label="${label}, unit ${k}${open?(d?' (done)':''):' (locked)'}">${ico(NI[!open?'lock':d?'done':m],d&&open?'#3a2600':'#fff')}</button><small>${label}</small></div>`});
+  h+='</div>'});
+ return h}
+let TAB='learn';
+const TABS=[['learn','Learn',IC.open],['practice','Practice',IC.bolt],['quests','Missions',IC.flag],['badges','Badges',IC.star],['pet','Alebrije',IC.heart]];
+function applyTab(){for(const id of ['yr','mainL','syl','tabs'])$(id).hidden=TAB!=='learn';$('fun').hidden=TAB!=='practice';$('qst').hidden=TAB!=='quests';
+ $('bn').innerHTML=TABS.map(([id,n,ic])=>`<button data-tab="${id}" aria-current="${TAB===id}">${ico(ic,'currentColor')}${n}</button>`).join('')}
+function openGuide(){$('guide').hidden=false;document.body.style.overflow='hidden';$('guideX').focus()}
 /* ================= EVENTS ================= */
 document.addEventListener('click',ev=>{
  const s=ev.target.closest('[data-say]');if(s){say(s.dataset.say);return}
  const tb=ev.target.closest('[data-year]');if(tb){S.year=+tb.dataset.year;const f=U.findIndex((u,i)=>u.y===S.year&&unlocked(i)&&!S.boss[u.id]);S.sel=f>=0?f:U.findIndex(u=>u.y===S.year);save();renderHome();return}
- const n=ev.target.closest('.nd');if(n){S.sel=+n.dataset.u;save();renderHome();if(innerWidth<880)$('unit').scrollIntoView({behavior:'smooth'});return}
- const g=ev.target.closest('[data-go]');if(g){g.dataset.go==='flash'?startFlash():start(g.dataset.go);return}
+ const tb2=ev.target.closest('[data-tab]');if(tb2){const t=tb2.dataset.tab;if(t==='badges')return openCase();if(t==='pet')return openPet();TAB=t;applyTab();scrollTo(0,0);return}
+ const nd=ev.target.closest('[data-node]');if(nd){S.sel=+nd.dataset.u;save();renderUnit();const md=nd.dataset.node;if(md==='guide'||!unlocked(S.sel))return openGuide();start(md);return}
+ const g=ev.target.closest('[data-go]');if(g){$('guide').hidden=true;const gm=g.dataset.go;gm.startsWith('g:')?startFlash(gm.slice(2)):start(gm);return}
  if(ev.target.closest('#petCard')){openPet();return}
  const by=ev.target.closest('[data-buy]');if(by){const id=by.dataset.buy,k=by.dataset.kind,pr=({cur:PETS,hat:HATS,bg:BGS})[k][id][2];
   if(!S.pet.own[id]){if(S.coins<pr)return;S.coins-=pr;S.pet.own[id]=1;sfx('win')}else sfx('pop');S.pet[k]=id;save();checkBadges();openPet();return}
  const tr=ev.target.closest('[data-tr]');if(tr){const el=$('tr'+tr.dataset.tr);if(el)el.hidden=!el.hidden;return}
  if(!R)return;
+ const mt=ev.target.closest('.mt');if(mt&&R.mode==='flash'){pairsTap(mt);return}
+ if(mt&&R.m&&R.state==='ask'&&!mt.disabled){if(mt.dataset.s==='es')say(mt.dataset.m);
+  const a=R.m.a;if(!a||a===mt||a.dataset.s===mt.dataset.s){if(a)a.classList.remove('sel');R.m.a=mt;mt.classList.add('sel');return}
+  a.classList.remove('sel');R.m.a=null;
+  if(a.dataset.m===mt.dataset.m){[a,mt].forEach(b=>{b.classList.add('ok');b.disabled=true});sfx('ok');
+   if(--R.m.left===0){R.state='shown';R.m=null;S.xp+=10;S.coins++;$('pfoot').className='pfoot ok';$('fb').innerHTML='<b>'+pick(WIN)+'</b>All pairs matched';const go=$('go');go.hidden=false;go.disabled=false;go.textContent='Continue';save()}}
+  else{[a,mt].forEach(b=>{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)});sfx('no')}return}
  if(ev.target.closest('#mic')&&R.state==='ask'&&canDict()){
   if(!DICT){webListen();return}
   if(DICT.active()){DICT.stop().catch(()=>{});return}
@@ -675,10 +746,12 @@ $('go').onclick=()=>{if(!R)return;if(R.state==='end')return quit();if(R.state===
 $('quit').onclick=quit;
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){if(!$('play').hidden&&!$('go').hidden&&!$('go').disabled){ev.preventDefault();$('go').click()}
  else if(ev.target.classList&&ev.target.classList.contains('nd'))ev.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+ if(ev.key==='Escape'&&!$('guide').hidden){$('guideX').click();return}
  if(ev.key==='Escape'&&!$('pet').hidden){$('petX').click();return}
  if(ev.key==='Escape'&&!$('case').hidden){$('caseX').click();return}
  if(ev.key==='Escape'&&!$('play').hidden)quit()});
 $('revBtn').onclick=()=>start('review');
+$('guideX').onclick=()=>{$('guide').hidden=true;document.body.style.overflow=''};
 $('bdgBtn').onclick=openCase;$('petBtn').onclick=openPet;$('petX').onclick=()=>{$('pet').hidden=true;document.body.style.overflow='';renderHome()};
 $('optSnd').onchange=e=>{S.snd=e.target.checked;save();sfx('pop')};$('caseX').onclick=()=>{$('case').hidden=true;document.body.style.overflow=''};
 $('optAuto').onchange=e=>{S.auto=e.target.checked;save()};$('optSlow').onchange=e=>{S.slow=e.target.checked;save()};
