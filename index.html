@@ -306,6 +306,25 @@ const NEWS=(window.NEWS||[]).filter(n=>n&&n.d&&Array.isArray(n.es)&&Array.isArra
 const CD=u=>(window.CANDO||{})[u.id]||['',''];
 const LEVELS=['Turista','Viajero','Explorador','Aventurero','Conversador','Narrador','Lector','Orador','Experto','Erudito','Maestro','Leyenda'];
 const INT=[0,1,2,4,7,15,30,60];
+/* ===== MEMORY MODEL =====
+ Each item keeps a stability s (days until recall is predicted to fall to 90%), a difficulty df (1-10) and the day of its last review l.
+ The formulas and default weights are FSRS (Free Spaced Repetition Scheduler, open-spaced-repetition), fitted on millions of real flashcard reviews.
+ Grades: 1 = missed, 2 = right but only by recognising it (multiple choice, matching, listening), 3 = right by recalling it (typing, speaking, building).
+ Only the first attempt at an item on a given day moves its schedule; later attempts that day are practice (successive relearning). */
+const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621];
+const DR=0.9,FF=19/81,FC=-0.5,RECALL={type:1,dict:1,speak:1,build:1,turbo:1};
+const clampD=d=>Math.min(10,Math.max(1,d));
+const retr=(st,t)=>!st||!st.s?0:Math.pow(1+FF*Math.max(0,t-st.l)/st.s,FC);
+const ivlFor=s=>Math.max(1,Math.min(3650,Math.round(s/FF*(Math.pow(DR,1/FC)-1))));
+const lvlFor=s=>s>=60?7:s>=30?6:s>=15?5:s>=7?4:s>=4?3:s>=2?2:1;
+function memInit(G){const t=today(),s=FW[G-1],df=clampD(FW[4]-Math.exp(FW[5]*(G-1))+1);return {s,df,l:t,n:1,lp:G===1?1:0,b:lvlFor(s),d:t+ivlFor(s)}}
+function memReview(st,G){const t=today();if(st.l===t&&G>1)return st;
+ const R=retr(st,t),D=st.df,S0=st.s;let S;
+ if(G===1){S=Math.min(S0,FW[11]*Math.pow(D,-FW[12])*(Math.pow(S0+1,FW[13])-1)*Math.exp(FW[14]*(1-R)));st.lp=(st.lp|0)+1}
+ else S=S0*(1+(11-D)*Math.pow(S0,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(G===2?FW[15]:1)*Math.exp(FW[8]));
+ if(G!==2){const d0=FW[4]-Math.exp(FW[5]*3)+1,d1=D-FW[6]*(G-3)*(10-D)/9;st.df=clampD(FW[7]*d0+(1-FW[7])*d1)}
+ st.s=Math.max(0.1,S);st.l=t;st.n=(st.n|0)+1;st.b=lvlFor(st.s);st.d=G===1?t+1:t+ivlFor(st.s);return st}
+function memFix(st){if(!st)return st;if(!(st.s>0)){const b=Math.min(7,Math.max(1,st.b|0)),s=INT[b];st.s=s;st.df=5;st.l=Math.min(today(),(st.d|0)-s);st.n=st.n|0;st.lp=st.lp|0}st.b=lvlFor(st.s);return st}
 
 /* ================= STATE ================= */
 const $=id=>document.getElementById(id);
@@ -313,7 +332,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
-const fresh=()=>({v:2,it:{},boss:{},story:{},c:{},badges:{},miss:{},days:{},news:{},frz:0,coins:0,pw:{time:1,freeze:1,double:1,fifty:1,shield:1},pwp:0,pet:{own:{gato:1,none:1,desierto:1},cur:'gato',hat:'none',bg:'desierto'},daily:-9,snd:true,xp:0,streak:0,last:-9,sel:0,year:1,auto:true,slow:false,explore:false,t:0});
+const fresh=()=>({v:2,it:{},boss:{},story:{},c:{},badges:{},miss:{},days:{},news:{},frz:0,coins:0,pw:{time:1,freeze:1,double:1,fifty:1,shield:1},pwp:0,nd:{d:0,n:0},pet:{own:{gato:1,none:1,desierto:1},cur:'gato',hat:'none',bg:'desierto'},daily:-9,snd:true,xp:0,streak:0,last:-9,sel:0,year:1,auto:true,slow:false,explore:false,t:0});
 /* Items renamed when the course switched to Mexican Spanish: old id -> new id, so saved progress carries over. */
 const RENAME={'Vivo en Madrid.':'Vivo en la Ciudad de México.','¿Tienen agua sin gas?':'¿Tienen agua natural?','todo recto':'todo derecho','Gire a la derecha.':'Dé vuelta a la derecha.','Necesito un boleto para Madrid.':'Necesito un boleto para Guadalajara.','Él es de España y ella es de Chile.':'Él es de Perú y ella es de Chile.',
  'Cuesta ciento veinte euros.':'Cuesta ciento veinte pesos.','el barrio':'la colonia','En mi barrio hay muchos restaurantes.':'En mi colonia hay muchos restaurantes.','lavar los platos':'lavar los trastes','¿Quién lava los platos hoy?':'¿Quién lava los trastes hoy?','el dormitorio':'la recámara','Mi hijo nunca limpia su dormitorio.':'Mi hijo nunca limpia su recámara.','El tren es más rápido que el autobús.':'El metro es más rápido que el camión.','Madrid es tan bonita como Barcelona.':'Guadalajara es tan bonita como Puebla.','añade':'agrega','Añade un poco de sal.':'Agrega un poco de sal.','Hierve el agua y añade la pasta.':'Hierve el agua y agrega la pasta.',
@@ -321,7 +340,8 @@ const RENAME={'Vivo en Madrid.':'Vivo en la Ciudad de México.','¿Tienen agua s
 function migrate(r){if(!r||(r.v!==1&&r.v!==2))return null;const s=Object.assign(fresh(),r);
  if(!s.pet||!s.pet.own)s.pet=fresh().pet;s.c=s.c||{};s.miss=s.miss||{};s.days=s.days||{};s.news=s.news||{};s.frz=s.frz|0;s.pw=Object.assign({},s.pw||{});s.pwp=s.pwp|0;s.badges=s.badges||{};s.coins=s.coins|0;
  s.it=Object.assign({},s.it);for(const o in RENAME)if(s.it[o]){if(!s.it[RENAME[o]])s.it[RENAME[o]]=s.it[o];delete s.it[o]}
- for(const id in s.it)if(!byId[id])delete s.it[id];
+ for(const id in s.it)if(!byId[id])delete s.it[id];else memFix(s.it[id]);
+ s.nd=s.nd&&s.nd.d!=null?s.nd:{d:0,n:0};
  if(r.v===1){s.boss={};for(const k in r.boss||{})if(r.boss[k]&&U[+k])s.boss[U[+k].id]=true;s.story={};s.v=2}
  s.sel=Math.min(Math.max(0,s.sel|0),U.length-1);s.year=U[s.sel].y;return s}
 let S=fresh();
@@ -340,6 +360,12 @@ const seenAll=u=>unitItems(u).every(i=>S.it[i.id]);
 const storyDone=u=>(S.story[U[u].id]||0)>=2;
 const mastery=u=>{const its=unitItems(u);return its.filter(i=>(S.it[i.id]||{}).b>=4).length/its.length};
 const dueList=()=>ITEMS.filter(i=>S.it[i.id]&&S.it[i.id].d<=today());
+/* Most-at-risk first: lowest predicted recall today. */
+const byRisk=a=>{const t=today();return a.slice().sort((x,y)=>retr(S.it[x.id],t)-retr(S.it[y.id],t))};
+function newToday(k){const t=today();if(!S.nd||S.nd.d!==t)S.nd={d:t,n:0};S.nd.n+=k|0;return S.nd.n}
+/* Workload guard: new items are paused when the review pile grows, so reviews stay on schedule (judgment call: thresholds are ours). */
+const NEWDAY=20;
+function newCap(){const due=dueList().length,left=Math.max(0,NEWDAY-newToday(0));return Math.min(left,due>=40?0:due>=20?2:5)}
 const streakNow=()=>(S.last>=today()-1||(S.last===today()-2&&S.frz>0))?S.streak:0;
 function bumpStreak(t){S.days=S.days||{};S.days[t]=1;if(S.last===t)return;
  if(S.last===t-1)S.streak++;else if(S.last===t-2&&S.frz>0){S.frz--;S.streak++;S.days[t-1]=2}else S.streak=1;
@@ -392,7 +418,7 @@ function renderUnit(){
  const item=x=>{const s=S.it[x.id],b=s?s.b:0;return `<li><button class="${s?'':'new'}" data-say="${esc(x.es[0])}" aria-label="Hear ${esc(x.es[0])}"><span><b>${esc(x.es[0])}</b><br><em>${esc(x.en[0])}</em></span><span class="pips" title="Strength ${Math.min(b,5)} of 5">${[1,2,3,4,5].map(n=>`<i class="${b>=n?'on':''}"></i>`).join('')}</span></button></li>`};
  $('unit').innerHTML=`<div class="k">${YEARS[u.y][0]} · Unit ${k} of 12${S.boss[u.id]?' · Stamped':''}</div><h2>${esc(u.n)}</h2><div>${esc(u.s)}</div>
  ${CD(u)[1]?`<p class="tip" style="margin:10px 0;border-color:var(--gd)"><b>${CD(u)[0]} goal</b><br>${esc(CD(u)[1])}</p>`:''}
- <div class="mb"><i style="width:${m*100}%"></i></div><div class="note">${Math.round(m*100)}% mastered · ${met} of ${its.length} met. An item counts as mastered after four correct reviews spread over days.</div>
+ <div class="mb"><i style="width:${m*100}%"></i></div><div class="note">${Math.round(m*100)}% mastered · ${met} of ${its.length} met. An item counts as mastered once the app predicts you will still remember it a week from now.</div>
  ${ok?`<div class="steps">
   <button class="btn" data-go="lesson">${nNew?`1 · Lesson`:'1 · Lesson'}<small>${nNew?`${Math.min(5,nNew)} new · ${nNew} left to meet`:nDue?`${nDue} to review`:'All met. Extra practice'}</small></button>
   <button class="btn sa" data-go="story">2 · Story<small>${esc(u.r.t)} · ${st!=null?`best ${st}/3`:'read and answer'}</small></button>
@@ -410,24 +436,28 @@ function renderSyl(){
  <p class="note">Suggested pace: one stop every 3 to 4 weeks with 15 minutes a day, plus the daily review. That is about 12 stops a year.</p></details><details style="margin-top:12px"><summary>How this course teaches, and the evidence behind it</summary>
 <h3>Aligned to CEFR</h3><p>Every unit has a level (A1 to B2) and an "I can…" goal in the style of the Common European Framework of Reference, the scale behind the Instituto Cervantes curriculum and the DELE exams. A unit is stamped only after you meet every item, pass its story and beat its boss.</p>
 <h3>Methods used</h3><ul>
-<li><b>Retrieval practice.</b> You recall answers instead of rereading them. Testing yourself produces better long-term retention than restudying (Roediger and Karpicke, 2006).</li>
-<li><b>Spaced repetition.</b> Each item returns after 1, 2, 4, 7, 15, 30 and 60 days. Spreading practice out beats cramming (Cepeda et al., 2006). Practice testing and spaced practice were the two techniques rated most useful in a major review (Dunlosky et al., 2013).</li>
-<li><b>Graded difficulty.</b> Each item moves from recognising, to listening, to building, to typing and speaking from memory.</li>
-<li><b>Mixed practice.</b> Reviews and games mix old and new units, which helps you tell similar items apart (Rohrer and Taylor, 2007).</li>
-<li><b>Immediate feedback and error drills.</b> Misses are corrected at once, return the same day and stay in Mis errores until fixed.</li>
-<li><b>Reading and listening in context.</b> Stories and the daily news lesson put known words into connected Spanish.</li></ul>
+<li><b>Retrieval practice, not rereading.</b> Every step asks you to pull the answer from memory. Learners who kept testing themselves on Swahili words recalled about 80% a week later, against about 35% for learners who stopped testing words once they got them right (Karpicke and Roediger, 2008). So items you know keep coming back.</li>
+<li><b>Spacing that adapts to you.</b> Each item has its own memory model: how stable it is, how hard it is for you, and when you last saw it. It returns when your predicted recall falls to 90%, so gaps grow from a day to weeks, months and eventually years. The formulas are FSRS, an open scheduler fitted on millions of real flashcard reviews. Very long gaps matter for a three-year course: the best gap grows as the time you want to remember for grows (Cepeda et al., 2008).</li>
+<li><b>Forgetting is not starting over.</b> A miss shrinks an item's stability instead of wiping it, because relearning something is faster than learning it the first time.</li>
+<li><b>Successive relearning.</b> If you miss an item in a session, it comes back a few questions later until you get it right once, then again on later days. Combining these two raised course exam grades by about a letter grade and kept recall above 60% weeks later (Rawson, Dunlosky and Sciartelli, 2013).</li>
+<li><b>Recall counts more than recognition.</b> Typing, saying or building an answer from memory grows an item's gap more than picking it from choices. Recall practice builds the ability to produce and spell words, which picking from options does not (Nakata, 2016). Items move to recall formats as soon as they are steady.</li>
+<li><b>Blocked first, then mixed.</b> New items are practised together, then mixed with due items from earlier units, and every boss includes three earlier items. A blocked-then-mixed schedule beat either one alone for second-language grammar practice (Suzuki and Sunada, 2019).</li>
+<li><b>Most-at-risk first.</b> Daily review starts with the items you are most likely to have forgotten.</li>
+<li><b>A steady load.</b> New items pause when reviews pile up (2 new at 20 due, none at 40) and cap at 20 a day, so the schedule stays doable. These thresholds are our own judgment.</li>
+<li><b>The app decides what to drop, not you.</b> In classroom flashcard studies, the benefit disappeared when students chose for themselves which items to stop practising. Games can bring an item forward for review, but only a real review moves it further out.</li>
+<li><b>High-frequency words.</b> Year 1 now includes the most common Spanish words the course had skipped, such as sí, pero, ahora, esto and tener, chosen from a frequency list of film and TV subtitles.</li></ul>
 <h3>What to expect</h3><p>This course holds about ${ITEMS.length} words and sentences. That is a solid A1 to A2 vocabulary and a grammar path up to B2. Reaching real B1 or B2 also takes a few thousand more words and regular conversation with people, so treat Years 2 and 3 as the grammar spine and add reading, listening and speaking outside the app. No app can guarantee retention; the Missions tab shows your own retention rate so you can see whether it is working.</p></details>`}
 
 /* ================= SESSIONS ================= */
-let R=null;
+let R=null,R0=null;
 function kindFor(it,b,hard){const au=canSpeak(),sent=it.t==='x';if(hard)b=Math.max(b,3);
  if(b<=1)return pick(sent?['mcE',au?'listen':'mcE']:['mcE','mcE',au?'listen':'mcE']);
- if(b===2)return pick(sent?['cloze',au?'listen':'mcE','mcS']:['mcS',au?'listen':'mcS']);
+ if(b===2)return pick(sent?['cloze','build',au?'listen':'mcE','mcS']:['mcS',au?'listen':'mcS','type']);
  if(b===3)return pick(sent?['build','cloze','build','speakR']:['type','mcS','type','speakR']);
  return pick(sent?['build','type',au?'dict':'type','speak']:['type',au?'dict':'type','speak'])}
-function start(mode){
+function start(mode){R0=null;
  const u=S.sel,t=today(),its=unitItems(u);let q=[],items=[];
- if(mode==='lesson'){const nw=its.filter(i=>!S.it[i.id]).slice(0,5),due=its.filter(i=>S.it[i.id]&&S.it[i.id].d<=t).slice(0,7);
+ if(mode==='lesson'){const cap=newCap(),nw=its.filter(i=>!S.it[i.id]).slice(0,cap),dueU=byRisk(its.filter(i=>S.it[i.id]&&S.it[i.id].d<=t)),dueO=byRisk(dueList().filter(i=>i.u!==u)),nd=nw.length?7:12,kU=Math.min(dueU.length,Math.ceil(nd*.6)),due=[...dueU.slice(0,kU),...dueO.slice(0,nd-kU)];if(due.length<nd)due.push(...dueU.slice(kU,kU+nd-due.length));R0={cap,left:its.filter(i=>!S.it[i.id]).length};
   if(!nw.length&&!due.length)return start('free');
   /* Structured lesson: plan -> new words (present two, practise two) -> grammar -> conversation -> review */
   const A='1 of 4 · New words',B='2 of 4 · Grammar',C='3 of 4 · Conversation',D=nw.length?'4 of 4 · Review':'Review',metS=its.filter(i=>i.t==='x'&&(S.it[i.id]||nw.includes(i)));
@@ -436,17 +466,17 @@ function start(mode){
   if(nw.length>=3)q.push({k:'match',set:nw,st:A});
   if(nw.length){q.push({k:'tip',st:B});shuf(metS).slice(0,2).forEach(i=>q.push({i,k:'cloze',st:B}));q.push({k:'dlg',st:C})}
   q.push(...shuf([...nw.map(i=>({i,k:canSpeak()?pick(['mcS','listen']):'mcS'})),...due.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))]).map(x=>(x.st=D,x)));items=[...nw,...due]}
- if(mode==='review'){items=shuf(dueList()).slice(0,15);q=items.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
+ if(mode==='review'){items=shuf(byRisk(dueList()).slice(0,15));q=items.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
  if(mode==='free'){items=shuf(its.filter(i=>S.it[i.id])).slice(0,10);q=items.map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
  if(mode==='free'&&items.length>=4)q.splice(2,0,{k:'match',set:items.slice(0,5)});
  if(mode==='speak'){items=shuf(its.filter(i=>S.it[i.id])).slice(0,8);q=items.map(i=>({i,k:S.it[i.id].b>=4||i.t==='w'&&S.it[i.id].b>=3?'speak':'speakR'}))}
- if(mode==='boss'){items=shuf(its).slice(0,10);q=items.map(i=>({i,k:kindFor(i,(S.it[i.id]||{}).b||0,true)}))}
+ if(mode==='boss'){const old=byRisk(ITEMS.filter(i=>i.u<u&&S.it[i.id])).slice(0,3);items=shuf([...shuf(its).slice(0,10-old.length),...old]);q=items.map(i=>({i,k:kindFor(i,(S.it[i.id]||{}).b||0,true)}))}
  if(mode==='daily'){const all=ITEMS.filter(i=>S.it[i.id]);items=shuf(all).sort((a,b)=>S.it[a.id].b-S.it[b.id].b).slice(0,7);q=shuf(items).map(i=>({i,k:kindFor(i,S.it[i.id].b)}))}
  if(mode==='errors'){items=shuf(Object.keys(S.miss).map(id=>byId[id]).filter(i=>i&&S.it[i.id])).slice(0,10);q=items.map(i=>({i,k:kindFor(i,Math.max(2,S.it[i.id].b))}))}
  var story=null;if(mode==='news'){const nw=NEWS[0];if(!nw)return;const set=(nw.v||[]).slice(0,5).map(([es,en])=>({id:es,es:[es],en:[en]}));q=[{k:'story'},...(set.length>=3?[{k:'match',set}]:[]),...shuf(nw.q).map(x=>({k:'q',q:x}))];story={t:nw.t,es:nw.es,en:nw.en,news:nw}}
  if(mode==='story'){const r=U[u].r;q=[{k:'story'},...shuf(r.q).map(x=>({k:'q',q:x}))]}
  if(!q.length)return;
- R={mode,q,pos:0,res:{},wrong:{},ok:0,graded:0,xp0:S.xp,lives:3,state:'ask',cur:null,heard:'',combo:0,newB:[],pwUsed:0,pwNew:[],shield:0};R.story=story;$('combo').textContent='';if(mode==='boss'){R.boss=BOSSES[S.sel%BOSSES.length];R.say=pick(TAUNT)}
+ R={nwInfo:R0,mode,q,pos:0,res:{},wrong:{},ok:0,graded:0,xp0:S.xp,lives:3,state:'ask',cur:null,heard:'',combo:0,newB:[],pwUsed:0,pwNew:[],shield:0};R.story=story;$('combo').textContent='';if(mode==='boss'){R.boss=BOSSES[S.sel%BOSSES.length];R.say=pick(TAUNT)}
  items.forEach(i=>R.res[i.id]=null);
  $('play').hidden=false;document.body.style.overflow='hidden';next()}
 const core=t=>t.replace(/^[¿¡«"—(]+/,'').replace(/[.,;:!?»")…]+$/,'');
@@ -467,7 +497,7 @@ function webListen(){
 function next(){
  if(!R)return;stopMic();
  if(R.pos>=R.q.length||(R.mode==='boss'&&(R.lives<=0||R.ok>=8)))return finish();
- const e=R.q[R.pos];R.cur=e;R.state='ask';R.sel=[];R.heard='';$('stg').textContent=e.st?'Step '+e.st:'';
+ const e=R.q[R.pos];R.cur=e;R.state='ask';R.sel=[];R.heard='';$('stg').textContent=e.again?'Back again · get it right once to lock it in':e.st?'Step '+e.st:'';
  $('pb').style.width=(R.pos/R.q.length*100)+'%';
  $('hearts').textContent=R.mode==='boss'?'♥'.repeat(R.lives)+'♡'.repeat(3-R.lives):'';
  const go=$('go');$('pfoot').className='pfoot';$('fb').innerHTML='';
@@ -479,7 +509,7 @@ function next(){
   $('pbody').innerHTML=h;go.hidden=false;go.disabled=false;go.textContent='Answer the questions';return}
  if(e.k==='intro'){const u=U[S.sel],n=e.nw.length,dn=e.due.length,g0=$('go');
   $('pbody').innerHTML=`<div class="tag">${YEARS[u.y][0]} · ${esc(u.n)}${CD(u)[0]?' · '+CD(u)[0]:''}</div><div class="meet"><div class="prompt">${n?'Lesson '+(Math.floor(unitItems(S.sel).filter(x=>S.it[x.id]).length/5)+1):'Review lesson'}</div><p class="sub">Goal: ${esc(CD(u)[1]||u.s)}</p>
-  <ol class="plan">${n?`<li><b>New words</b> · ${n} new ${n===1?'item':'items'}, each practised straight away</li><li><b>Grammar</b> · ${esc(u.tip[0])}</li><li><b>Conversation</b> · use them in a dialogue</li>`:''}<li><b>Review</b> · ${dn?dn+' earlier item'+(dn>1?'s':'')+' due today, plus ':''}recall from memory</li></ol><p class="note">About ${Math.max(3,Math.round((n*4+dn+4)/3))} minutes.</p></div>`;
+  <ol class="plan">${n?`<li><b>New words</b> · ${n} new ${n===1?'item':'items'}, each practised straight away</li><li><b>Grammar</b> · ${esc(u.tip[0])}</li><li><b>Conversation</b> · use them in a dialogue</li>`:''}<li><b>Review</b> · ${dn?dn+' earlier item'+(dn>1?'s':'')+' due today, plus ':''}recall from memory</li></ol>${R.nwInfo&&R.nwInfo.left>n&&R.nwInfo.cap<5?`<p class="tip"><b>${R.nwInfo.cap?'Fewer new words today':'Reviews first today'}</b><br>${newToday(0)>=NEWDAY?`You have met ${NEWDAY} new items today. More new words now would pile up reviews later, so this lesson ${n?'adds just a few':'is review only'}. New words open again tomorrow.`:`You have ${dueList().length} reviews waiting. Clearing them keeps what you already know from slipping, so this lesson ${n?'adds only '+n+' new':'is review only'}. Use Daily review to clear the pile.`}</p>`:''}${dn?`<p class="note">The review mixes in items from earlier units. Mixing old and new practice helps you tell similar things apart.</p>`:''}<p class="note">About ${Math.max(3,Math.round((n*4+dn+4)/3))} minutes.</p></div>`;
   g0.hidden=false;g0.disabled=false;g0.textContent='Start lesson';return}
  if(e.k==='tip'){const u=U[S.sel],ex=unitItems(S.sel).filter(x=>x.t==='x').slice(0,3),g0=$('go');
   $('pbody').innerHTML=`<div class="tag">Grammar focus</div><div class="meet"><div class="prompt" style="font-size:28px">${esc(u.tip[0])}</div><p>${esc(u.tip[1])}</p>${ex.length?'<p class="note">Examples</p>'+ex.map(x=>`<p class="sl">${spkBtn(x.es[0],'sm')}<span class="tx">${esc(x.es[0])}<em>${esc(x.en[0])}</em></span></p>`).join(''):''}</div>`;
@@ -525,10 +555,10 @@ function grade(ok,note){
  const C=S.c,hr=new Date().getHours();
  if(ok){R.ok++;S.xp+=['free','speak'].includes(R.mode)?5:10;R.combo++;C.combo=Math.max(C.combo||0,R.combo);pwCombo();
   if(e.k==='speak'||e.k==='speakR')C.speak=(C.speak||0)+1;if(R.exact)C.acc=(C.acc||0)+1}
- else{R.combo=0;if(it){R.wrong[it.id]=(R.wrong[it.id]||0)+1;if(R.mode==='boss'){if(R.shield){R.shield=0;note='🛡️ Your shield saved a life. This one still goes back for review.<br>'+(note||'')}else R.lives--}else if(R.wrong[it.id]<=2&&R.mode!=='speak')R.q.splice(Math.min(R.pos+3,R.q.length),0,{i:it,k:'mcE'})}}
+ else{R.combo=0;if(it){R.wrong[it.id]=(R.wrong[it.id]||0)+1;if(R.mode==='boss'){if(R.shield){R.shield=0;note='🛡️ Your shield saved a life. This one still goes back for review.<br>'+(note||'')}else R.lives--}else if(R.wrong[it.id]<=3&&R.mode!=='speak')R.q.splice(Math.min(R.pos+3+(Math.random()*3|0),R.q.length),0,{i:it,k:R.wrong[it.id]>=3&&!['mcE','mcS','listen'].includes(e.k)?'mcS':e.k,again:1})}}
  R.exact=false;if(hr<7)C.early=1;if(hr>=22)C.late=1;
  $('combo').textContent=R.combo>=3?'×'+R.combo+' combo':'';
- if(it&&it.id in R.res&&R.res[it.id]!==false)R.res[it.id]=ok;
+ if(it&&it.id in R.res&&R.res[it.id]!==false){R.res[it.id]=ok;R.g=R.g||{};const gq=ok?(RECALL[e.k]?3:2):1;R.g[it.id]=Math.min(R.g[it.id]||9,gq)}
  const t=today();bumpStreak(t);
  C.best=Math.max(C.best||0,S.streak);gameFx(ok);checkBadges();
  $('pfoot').className='pfoot '+(ok?'ok':'no');
@@ -556,9 +586,10 @@ async function check(){
 function apply(){
  if(!R||['free','speak','story','daily','flash','errors','news'].includes(R.mode))return;const t=today();
  for(const id in R.res){const r=R.res[id];if(r===null)continue;const st=S.it[id];
-  if(!st){qb('new');S.it[id]=r?{b:2,d:t+INT[2]}:{b:1,d:t+1};continue}
-  S.c.revN=(S.c.revN||0)+1;if(r){S.c.revOk=(S.c.revOk||0)+1;pwReview()}
-  if(r){st.b=Math.min(st.b+1,7);st.d=t+INT[st.b]}else{st.b=1;st.d=t+1}}
+  const G=r?Math.max(2,(R.g&&R.g[id])||2):1;
+  if(!st){qb('new');S.it[id]=memInit(G);newToday(1);continue}
+  if(st.d<=t&&st.l!==t){S.c.revN=(S.c.revN||0)+1;if(r){S.c.revOk=(S.c.revOk||0)+1;pwReview()}}
+  memReview(st,G)}
  R.res={}}
 function finish(){
  apply();const u=U[S.sel],bu=S.sel,won=R.mode==='boss'&&R.lives>0&&R.ok>=8,first=won&&!S.boss[u.id];
@@ -567,7 +598,7 @@ function finish(){
   extra=`<details open><summary>Translation</summary>${u.r.es.map((s,n)=>`<p><b>${esc(s)}</b><br>${esc(u.r.en[n])}</p>`).join('')}</details>`}
  if(R.mode==='news'){const nw=R.story.news,fresh1=!(nw.d in S.news);S.news[nw.d]=Math.max(S.news[nw.d]||0,R.ok);if(fresh1){S.xp+=30;S.coins+=10}
   extra=`${fresh1?'<p><b>Noticias de hoy complete.</b> +30 XP and 10 monedas.</p>':''}<details open><summary>Translation</summary>${nw.es.map((x,n)=>`<p><b>${esc(x)}</b><br>${esc(nw.en[n]||'')}</p>`).join('')}</details><p class="note">Based on a headline from ${esc(nw.src||'the news')}, simplified and rewritten for learners.${/^https:\/\//.test(nw.url||'')?` <a href="${esc(nw.url)}" target="_blank" rel="noopener">Open the source</a>`:''}</p>`}
- if(R.mode==='lesson'){const nwL=[...new Set(R.q.filter(x=>x.k==='meet').map(x=>x.i))];if(nwL.length)extra=`<details open><summary>What you learned · ${nwL.length} new</summary>${nwL.map(x=>`<p><b>${esc(x.es[0])}</b> · ${esc(x.en[0])}</p>`).join('')}</details><p class="note">These return tomorrow, then after 2, 4, 7, 15, 30 and 60 days.</p>`}
+ if(R.mode==='lesson'){const nwL=[...new Set(R.q.filter(x=>x.k==='meet').map(x=>x.i))];if(nwL.length)extra=`<details open><summary>What you learned · ${nwL.length} new</summary>${nwL.map(x=>`<p><b>${esc(x.es[0])}</b> · ${esc(x.en[0])}</p>`).join('')}</details><p class="note">These come back tomorrow. After that, each one returns just as you are about to forget it, so the gaps grow from days to weeks to months.</p>`}
  const yearDone=first&&U.filter(x=>x.y===u.y).every(x=>x.id===u.id||S.boss[x.id]);
  if(first){S.boss[u.id]=true;S.xp+=yearDone?200:50;if(bu<U.length-1){S.sel=bu+1;S.year=U[bu+1].y}}
  const C=S.c;if(R.mode==='lesson')C.lessons=(C.lessons||0)+1;if(R.mode==='review')C.reviews=(C.reviews||0)+1;
@@ -583,7 +614,7 @@ function finish(){
  :`<h2>${pct>=80?'¡Fantástico!':'¡Buen trabajo!'}</h2>`}
  <p><b style="font-size:28px;font-family:'Baloo 2'">+${gained} XP</b> · ${pct}% correct · ${streakNow()}-day streak</p>${R.dailyBonus?'<p><b>Reto del día complete.</b> +50 XP and 20 monedas. A new one arrives tomorrow.</p>':''}
  ${R.newB.length?`<h3 style="font-size:24px">New badge${R.newB.length>1?'s':''}!</h3><div class="newb">${R.newB.map(b=>badgeCard(b,true)).join('')}</div>`:''}
- ${['lesson','review','boss'].includes(R.mode)?'<p class="note">Each item you got right moves up a box and returns later. Missed items return tomorrow.</p>':''}${extra}</div>`;
+ ${['lesson','review','boss'].includes(R.mode)?'<p class="note">Items you recalled come back after a longer gap; typing or saying them from memory stretches the gap more than picking from choices. Missed items come back tomorrow.</p>':''}${extra}</div>`;
  $('pfoot').className='pfoot';$('fb').innerHTML='';const go=$('go');go.hidden=false;go.disabled=false;go.textContent='Back to map';R.state='end';pwBar();if(won||R.newB.length||(pct>=80&&R.graded>=5)){party();sfx('win')}}
 function quit(){stopMic();clearInterval(flashT);if(R&&R.state!=='end')apply();R=null;pwBar();$('play').hidden=true;document.body.style.overflow='';save();renderHome()}
 
@@ -686,7 +717,7 @@ function renderQuests(){const q=qs(),days=Object.keys(S.wk.days).length;
  const wk=[6,5,4,3,2,1,0].map(i=>{const d=t-i,v=(S.days||{})[d];return `<span class="${v===2?'fz':v?'on':''}" title="${v===2?'Streak freeze used':v?'Practiced':'No practice'}">${DN[new Date(d*864e5).getUTCDay()]}</span>`}).join('');
  $('qst').innerHTML=`<div class="box" style="margin-bottom:12px"><h3>Racha: ${sk} day${sk===1?'':'s'}</h3><div class="wk">${wk}</div>
  ${row(`Daily goal: 30 XP · ${Math.min(xpT,30)}/30`,xpT,30,'',xpT>=30)}
- <p class="note" style="margin:6px 0">${rn?`Retention: ${Math.round(cc('revOk')/rn*100)}% of ${rn} spaced reviews answered correctly. `:'Retention: shows after your first spaced reviews. '}${Object.values(S.it).filter(x=>x.b>=4).length} of ${ITEMS.length} items mastered · ${dueList().length} due now.</p>
+ <p class="note" style="margin:6px 0">${rn?`Retention: ${Math.round(cc('revOk')/rn*100)}% of ${rn} spaced reviews answered correctly. `:'Retention: shows after your first spaced reviews. '}The target is 90%: much higher means reviews are too easy, much lower means too many are slipping. ${Object.values(S.it).filter(x=>x.b>=4).length} of ${ITEMS.length} items mastered · ${Object.values(S.it).filter(x=>x.s>=30).length} in long-term memory (safe for a month or more) · ${dueList().length} due now.${met()?` If you stopped today, you would still recall about ${Math.round(Object.values(S.it).reduce((a,x)=>a+retr(x,today()),0)/met()*100)}% of what you have met.`:''}</p>
  <button class="btn gh" id="frzBtn" style="min-height:44px" ${S.coins>=50?'':'disabled'}>Buy a streak freeze · 50 🪙 (you have ${S.frz})</button><p class="note" style="margin:6px 0 0">Practice any day to keep your streak. A freeze covers one missed day.</p></div><div class="box"><h3>Misiones de hoy</h3>${questsToday().map(k=>row(QUESTS[k][0]+(q.done[k]?'':` · ${Math.min(qval(k),QUESTS[k][1])}/${QUESTS[k][1]}`),qval(k),QUESTS[k][1],'+15 🪙 · +20 XP',q.done[k])).join('')}
  ${row(`Weekly mission: practice on 5 days · ${Math.min(days,5)}/5`,days,5,'+100 🪙',S.wk.done)}<p class="note" style="margin:6px 0 0">Three new missions arrive every day.</p></div>`}
 /* ================= GAME LAYER: sounds, cheers, bosses, coins, alebrije, Relámpago ================= */
@@ -827,8 +858,8 @@ function turboResolve(ok){if(R.state!=='ask')return;R.state='wait';R.graded++;co
 function gamePick(pool,not){const t=today(),c=pool.filter(i=>i!==not&&!(Array.isArray(not)&&not.includes(i))),w=c.map(i=>{const x=S.it[i.id];return (x.d<=t?4:1)+(x.b<=2?2:0)+(S.miss[i.id]?3:0)});
  let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let k=0;k<c.length;k++){r-=w[k];if(r<=0)return c[k]}return c[0]}
 function gameResult(it,ok){const st=S.it[it.id],t=today();if(!st)return;
- if(!ok){S.miss[it.id]=(S.miss[it.id]||0)+1;if(!R.seen[it.id]){st.b=Math.max(1,st.b-1);st.d=t}R.seen[it.id]=1;R.missN++}
- else if(!R.seen[it.id]&&st.d<=t){R.seen[it.id]=1;st.b=Math.min(st.b+1,7);st.d=t+INT[st.b];R.rev++;pwReview()}}
+ if(!ok){S.miss[it.id]=(S.miss[it.id]||0)+1;if(!R.seen[it.id])st.d=Math.min(st.d,t);R.seen[it.id]=1;R.missN++}
+ else if(!R.seen[it.id]&&st.d<=t&&st.l!==t){R.seen[it.id]=1;memReview(st,RECALL[R.v]?3:2);R.rev++;pwReview()}}
 function startFlash(v='mix'){const pool=ITEMS.filter(i=>S.it[i.id]);if(pool.length<(NEED[v]||4))return;if(v==='listen'&&!canSpeak())v='mix';
  R={mode:'flash',v,pool,score:0,combo:0,ok:0,graded:0,t:dur(v),qt:8,qmax:8,lives:3,rev:0,missN:0,seen:{},xp0:S.xp,state:'ask',res:{},newB:[],q:[],pos:0,wrong:{},pwUsed:0,pwNew:[],shield:0,dblU:0,frzU:0,fastN:0};
  if(v==='turbo'){R.t=45;R.tp=pool.filter(i=>i.t==='w'||i.es[0].split(' ').length<=4);if(R.tp.length<4)R.tp=pool}

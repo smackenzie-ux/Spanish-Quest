@@ -6,7 +6,9 @@ A free, three-year Mexican Spanish course that runs in the browser: 36 units fro
 
 ## What's inside
 
-- **Spaced repetition.** Every word and sentence comes back after 1, 2, 4, 7, 15 and 30 days. Miss one and it returns tomorrow.
+- **Adaptive spaced repetition.** Each word and sentence has its own memory model (stability, difficulty, last review) using the open FSRS formulas. It comes back when your predicted recall drops to 90%, so gaps grow from a day to weeks, months and years. Recalling an answer (typing, speaking, building) stretches the gap more than recognising it in a multiple-choice question. A miss shrinks the gap instead of resetting it.
+- **Successive relearning.** A missed item comes back a few questions later in the same session until you get it right, then again on later days. Daily review starts with the items you are most likely to have forgotten.
+- **Steady workload.** New items pause when reviews pile up (2 new at 20 due, none at 40) and are capped at 20 a day.
 - **Graded exercises.** Multiple choice, listening, fill the gap, sentence building, typing and speaking, getting harder as each item gets stronger.
 - **Stories.** One short story per unit with comprehension questions. English support fades out over the three years.
 - **Speaking.** The microphone listens, scores you out of 100 and shows which words it caught (Chrome, Edge and Safari). Other browsers use "say it, then check yourself".
@@ -19,7 +21,14 @@ A free, three-year Mexican Spanish course that runs in the browser: 36 units fro
 
 ## How it teaches
 
-Units are aligned to CEFR levels with can-do goals. Practice is built on retrieval practice and spaced repetition (Roediger and Karpicke 2006; Cepeda et al. 2006; Dunlosky et al. 2013), with graded difficulty, mixed review and same-day error correction. The course holds about 600 words and sentences: a solid A1 to A2 vocabulary with a grammar path to B2.
+Units are aligned to CEFR levels with can-do goals, the scale also used by the Instituto Cervantes *Plan curricular*. The practice design follows the research on long-term retention:
+
+- Retrieval practice, and keep testing items you already know: about 80% vs 35% recall a week later (Karpicke and Roediger, 2008).
+- Spacing, with gaps that grow as the time you want to remember for grows (Cepeda et al., 2008). Scheduling uses the FSRS model at 90% target retention.
+- Successive relearning: recall to criterion in a session, then relearn across spaced sessions (Rawson, Dunlosky and Sciartelli, 2013).
+- Recall formats over recognition for productive knowledge and spelling (Nakata, 2016).
+- Blocked practice of new items, then mixed with earlier units; bosses include three earlier items (Suzuki and Sunada, 2019).
+- High-frequency vocabulary first: Year 1 now adds 48 high-frequency words the course had been missing, such as sí, pero, ahora, esto and tener (checked against a Spanish subtitle frequency list).
 
 ## Files
 
