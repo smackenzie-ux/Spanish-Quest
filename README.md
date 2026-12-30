@@ -4,6 +4,13 @@ A free, three-year Mexican Spanish course that runs in the browser: 36 units fro
 
 **Play it:** https://smackenzie-ux.github.io/Spanish-Quest/
 
+## Use it as an iPhone app
+
+Open the link in Safari, tap ••• then Share, then **Add to Home Screen**, and leave **Open as Web App** on. It gets its own icon, runs full screen and opens offline.
+
+- The app keeps its own progress, separate from Safari. Use **Back up or move progress** (bottom of the page) to copy it across.
+- iOS does not offer speech recognition to Home Screen apps, so speaking exercises there use "say it, then check yourself".
+
 ## What's inside
 
 - **Adaptive spaced repetition.** Each word and sentence has its own memory model (stability, difficulty, last review) using the open FSRS formulas. It comes back when your predicted recall drops to 90%, so gaps grow from a day to weeks, months and years. Recalling an answer (typing, speaking, building) stretches the gap more than recognising it in a multiple-choice question. A miss shrinks the gap instead of resetting it.
@@ -40,6 +47,7 @@ Units are aligned to CEFR levels with can-do goals, the scale also used by the I
 | `course-y3.js` | Year 3 content (B1 to B2) |
 | `curriculum.js` | CEFR level and "I can…" goal for each unit |
 | `dialogues.js` | Conversations for the lesson "Conversation" step (Year 1 so far) |
+| `manifest.webmanifest`, `sw.js`, `icons/`, `fonts/` | Home Screen app: name, icon, offline copy and fonts |
 | `news.js` | Daily news lessons, newest first (latest 7) |
 
 To add or change content, edit the `course-y*.js` files. Each unit lists its words (`w`), sentences (`x`) and story (`r`). Use `|` to separate other accepted answers.

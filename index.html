@@ -2,11 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>¡Vamos! Spanish Quest</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap">
+<meta name="theme-color" content="#1f4fbf">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="¡Vamos!">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:600 800;font-display:swap;src:url(fonts/baloo2-latin.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:400 800;font-display:swap;src:url(fonts/nunito-latin.woff2) format("woff2")}
+</style>
 <style>
 /* VOICE: warm, playful coach — a game you open every day, for three years.
    IDEA: a travel passport: each unit is a stop on a winding road; beating its boss stamps it. Three roads, one per year.
@@ -102,6 +110,7 @@ button,input{font:inherit;color:inherit}
 .foot label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:44px}
 .foot input{width:20px;height:20px}
 </style>
+<section class="inst" id="inst" aria-label="Install the app" hidden><div><h3>Put ¡Vamos! on your Home Screen</h3><ol><li>In Safari, tap <b>•••</b> next to the address, then <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b> and leave <b>Open as Web App</b> on.</li><li>Tap <b>Add</b>, then open ¡Vamos! from your Home Screen.</li></ol><p class="note" id="instMv" hidden>The app starts fresh. To bring your progress, copy it here first, then paste it under Back up or move progress in the app.</p><button class="btn gh" id="instMvB" hidden>Copy my progress</button> <button class="btn gh" id="instX">Hide this</button></div></section>
 <section class="fun" id="fun" aria-label="Games"></section>
 <section class="qst" id="qst" aria-label="Missions"></section>
 <section class="arc" id="arc" aria-label="Quick games"></section>
@@ -115,6 +124,7 @@ button,input{font:inherit;color:inherit}
   <label><input type="checkbox" id="optSlow"> Slow audio</label>
   <label><input type="checkbox" id="optSnd" checked> Sound effects</label>
   <label><input type="checkbox" id="optExp"> Explore mode (open every unit)</label>
+  <button class="btn gh" id="mvBtn" style="min-height:44px;padding:6px 14px">Back up or move progress</button>
   <button class="btn gh" id="resetBtn" style="min-height:40px;padding:6px 14px">Reset progress</button>
  </span>
 </footer>
@@ -285,6 +295,30 @@ body{padding-bottom:84px}
 <div class="case" id="guide" hidden role="dialog" aria-modal="true" aria-label="Unit guide"><div class="in" style="max-width:760px">
  <div class="top"><span></span><button class="btn gh" id="guideX">Back to path</button></div>
  <section class="unit" id="unit" aria-live="polite"></section></div></div>
+<style>
+/* Home Screen app: keep clear of the notch and home bar, and behave like an app when tapped. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,label,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.hd{padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.play,.case{padding-top:env(safe-area-inset-top,0px);overscroll-behavior:contain}
+.pfoot{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.case .in{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.inst{max-width:1240px;margin:16px auto 0;padding:0 max(5vw,16px)}
+.inst>div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.inst h3{font-size:22px}.inst ol{margin:8px 0 12px;padding-left:1.3em}
+.mv textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);font:16px/1.4 ui-monospace,monospace}
+.mv p{margin:8px 0}.mv .row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.mv>div{max-height:calc(100dvh - 32px);overflow:auto}
+</style>
+<div class="dlg mv" id="mv" hidden role="dialog" aria-modal="true" aria-label="Back up or move progress"><div>
+ <h3 style="font-size:26px">Back up or move progress</h3>
+ <p>Copy your progress and paste it somewhere safe, such as Notes. To bring it into this app, paste it below.</p>
+ <button class="btn" id="mvCopy">Copy my progress</button>
+ <p><label for="mvTxt"><b>Bring progress in</b></label></p>
+ <textarea id="mvTxt" placeholder="Paste your copied progress here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+ <p id="mvMsg" role="status"></p>
+ <div class="row"><button class="btn sa" id="mvLoad">Replace with pasted progress</button><button class="btn gh" id="mvX">Close</button></div></div></div>
 <nav class="bn" id="bn" aria-label="Sections"></nav>
 <div class="dlg" id="dlg" hidden><div><h3 style="font-size:26px">Reset all progress?</h3><p>This clears every word, story, stamp, XP and your streak. It cannot be undone.</p><div class="acts"><button class="btn cr" id="dlgYes">Reset</button><button class="btn gh" id="dlgNo">Keep my progress</button></div></div></div>
 
@@ -377,6 +411,8 @@ let tts=null,synth=('speechSynthesis' in window)?window.speechSynthesis:null,DIC
 const canSpeak=()=>!!(tts||synth);
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let micPolicy=true,wrec=null;
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micPolicy=false}catch(e){}
+/* iOS offers no speech recognition to Home Screen apps (WebKit bug 225298): it never answers, so use "say it, then check yourself" there. */
+const iosApp=navigator.standalone===true;if(iosApp)micPolicy=false;
 const canWeb=()=>!!SRC&&micPolicy;
 const canDict=()=>(!!DICT||canWeb())&&!dictOff;
 function stopMic(){if(DICT&&DICT.active())DICT.stop().catch(()=>{});if(wrec){const r=wrec;wrec=null;try{r.abort()}catch(e){}}}
@@ -996,6 +1032,25 @@ $('optAuto').onchange=e=>{S.auto=e.target.checked;save()};$('optSlow').onchange=
 $('optExp').onchange=e=>{S.explore=e.target.checked;save();renderHome()};
 $('resetBtn').onclick=()=>$('dlg').hidden=false;$('dlgNo').onclick=()=>$('dlg').hidden=true;
 $('dlgYes').onclick=()=>{S=fresh();save();$('dlg').hidden=true;renderHome()};
+
+/* ================= HOME SCREEN APP: install steps, backup, offline ================= */
+async function copyProgress(btn){const t=JSON.stringify(S);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+ if(ok){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,2000)}
+ else{$('mv').hidden=false;$('mvTxt').value=t;$('mvTxt').select();$('mvMsg').textContent='Select all of the text above and copy it.'}}
+$('mvBtn').onclick=()=>{$('mvTxt').value='';$('mvMsg').textContent='';$('mv').hidden=false};
+$('mvX').onclick=()=>$('mv').hidden=true;
+$('mvCopy').onclick=e=>copyProgress(e.currentTarget);
+$('mvLoad').onclick=()=>{const old=S;let m=null;try{m=migrate(JSON.parse($('mvTxt').value.trim()))}catch(e){}
+ if(!m){$('mvMsg').textContent='That does not look like copied progress. Copy it again and paste all of it.';return}
+ try{S=m;renderHome();save();$('mvTxt').value='';$('mvMsg').textContent=`Done. ${Object.keys(S.it).length} words and sentences and ${S.xp} XP are now in this app.`}
+ catch(e){S=old;renderHome();$('mvMsg').textContent='That progress could not be read, so nothing was changed.'}};
+if(/iPhone|iPod/.test(navigator.userAgent)&&!iosApp&&!window.claude){let hid=false;try{hid=!!localStorage.getItem('vamos-inst')}catch(e){}
+ $('inst').hidden=hid;$('instMv').hidden=$('instMvB').hidden=!Object.keys(S.it).length;
+ $('instMvB').onclick=e=>copyProgress(e.currentTarget);
+ $('instX').onclick=()=>{$('inst').hidden=true;try{localStorage.setItem('vamos-inst','1')}catch(e){}}}
+if(iosApp)$('sync').textContent='Progress is saved in this app on this iPhone.';
+if('serviceWorker' in navigator&&!window.claude&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(iosApp&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 renderSyl();renderHome();checkBadges();
 

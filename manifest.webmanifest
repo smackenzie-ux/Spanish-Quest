@@ -1,0 +1,17 @@
+{
+  "name": "¡Vamos! Spanish Quest",
+  "short_name": "¡Vamos!",
+  "description": "A three-year road in Mexican Spanish, from your first ¡hola! to real conversations.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f4fbf",
+  "theme_color": "#1f4fbf",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
